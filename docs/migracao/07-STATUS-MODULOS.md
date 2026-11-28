@@ -3,11 +3,12 @@
 ## Fase atual
 
 **Fase 4 — demais módulos, em andamento** (desde 28/11/2026), na ordem da tabela abaixo, cada um com o template da
-Fase 3 (o módulo de referência, Fornecedores, PR #9). Pronto: **Meu usuário** (PR #10). Próximo: **Usuários**.
+Fase 3 (o módulo de referência, Fornecedores, PR #9). Prontos: **Meu usuário** (PR #10) e **Usuários** (PR #11).
+Próximo: **Produtos e estoque**.
 
 ## Última sessão
 
-Data: 2026-11-27
+Data: 2026-11-28
 
 O que foi feito:
 - Fase 1 juntada ao `teste-local-windows` (PR #6, merge `d241f24`).
@@ -73,6 +74,27 @@ O que foi feito:
     tirada; os avisos da senha da tela e do servidor), e a foto reduzida sai com o mesmo texto, byte a byte; sobram
     diferenças de fração de pixel no desenho de algumas letras (T27);
   - decisões T26 e T27, a foto do Adm. Sup na T3 e a divergência da saída por falta de uso no `06`.
+- Meu usuário juntado ao `teste-local-windows` (PR #10, merge `85d46b4`).
+- Fase 4, módulo **Usuários** (28/11/2026), com 70 testes novos (175 no total):
+  - banco: nenhuma migração nova (a tabela, o RLS, a policy, os privilégios e a trava de usuários vieram no `V1`); o
+    teste de isolamento confere, por SQL direto, o RLS dos usuários e cada regra da trava do banco;
+  - regras do `usuario.ts`: o usuário novo e a alteração, quem mexe em quem (as 9 regras), a situação de cada um, os
+    papéis que cada um cadastra, o Personalizado tela por tela (`TELAS_DO_PERSONALIZADO`, `funcoesCoerentes`) e a
+    descrição de cada linha do histórico (o texto, o nome de hoje do alvo e o resumo);
+  - serviço: a trava `usuarios:<loja>` (a mesma da trava do banco), quem faz relido do banco, o login repetido (também
+    o do Adm. Sup), as sessões que terminam ao desativar, criar a senha nova e excluir os dados, o histórico com o papel
+    e as funções, e a exclusão dos dados (LGPD) que apaga também a foto; dois Donos tirados ao mesmo tempo não deixam a
+    loja sem nenhum;
+  - tela: a equipe com as ações de cada linha, "O que cada papel pode fazer" (Ver/Esconder), o histórico dos 40 últimos
+    registros e as janelas Novo usuário (cartões do papel, acesso do Personalizado tela por tela, senha provisória
+    sorteada no servidor com "Gerar"), Editar, Nova senha, Usuário criado / Senha provisória criada e Excluir dados;
+  - comparação lado a lado com a demonstração, passo a passo (cadastrar, os avisos, o Personalizado, editar, desativar e
+    reativar, a senha nova, excluir os dados, editar a si mesmo e a recusa ao salvar): as medidas, as cores, as fontes e
+    o foco iguais em todos os estados, nos temas claro e escuro; sobram frações de pixel (T27 e a faixa amarela da
+    demonstração), a senha sorteada e o login de "Usuário removido". A comparação achou um defeito, corrigido: o foco da
+    janela de editar ia para um campo escondido;
+  - a negação do banco chega à pessoa como 403 "Você não tem permissão para fazer isso." em toda tela (T29);
+  - decisões T28 e T29, o complemento da T22 e duas divergências entre a demonstração e o servidor antigo no `06`.
 
 O que ficou pendente: ver Pendências abertas.
 
@@ -95,7 +117,7 @@ tela mostra número inventado.
 | Fundação (Fase 2): lojas, usuários e permissões, entrada, primeiro acesso, sair, moldura (barra lateral, tema, saída por inatividade), histórico (gravação), conferência ao subir, comandos de administração | ✅ concluída | #7 e o PR da comparação | 53 | ✅ | ✅ | ✅ conferido com o `04` e o `01` e lado a lado com a demonstração (D5), nos temas claro e escuro |
 | Fornecedores (módulo de referência, Fase 3; fica na aba Compras) | ✅ concluído | #9 | 36 | ✅ | ✅ | ✅ igual à demonstração pixel a pixel (falta só o "+ Registrar compra", do módulo Compras) |
 | Meu usuário | ✅ concluído | #10 | 16 | ✅ | ✅ | ✅ igual à demonstração em todos os estados (T27: frações de pixel no texto) |
-| Usuários (com o Histórico e "O que cada papel pode fazer") | ⏳ pendente | — | — | — | — | — |
+| Usuários (com o Histórico e "O que cada papel pode fazer") | ✅ concluído | #11 | 70 | ✅ | ✅ (e a trava do banco) | ✅ igual à demonstração em todos os estados, claro e escuro (T27: frações de pixel) |
 | Produtos e estoque | ⏳ pendente | — | — | — | — | — |
 | Clientes (cadastro, busca, conta, fiado e LGPD) | ⏳ pendente | — | — | — | — | — |
 | Frente de caixa (venda, desconto e autorização, cancelamento, devolução, carrinho) | ⏳ pendente | — | — | — | — | — |
@@ -160,3 +182,13 @@ tela mostra número inventado.
 - 27/11: **a ordem alfabética vem do ICU4J** (T13), a mesma do navegador; o `Collator` do Java ignorava espaços e
   pontuação. É a segunda biblioteca fora da lista da decisão 2.8, depois do Bouncy Castle.
 - 27/11: **as policies de RLS se chamam `<tabela>_tenant_isolation`** (T2), o nome do template do prompt mestre.
+- 28/11: **a alteração de um usuário manda só o que mudou** (T28): a janela de editar guarda o que mostrou, como a tela
+  antiga, e a mudança de outra pessoa num campo que esta não mexeu não é desfeita.
+- 28/11: **a negação do banco chega à pessoa como 403** "Você não tem permissão para fazer isso." em toda tela (T29),
+  como o servidor antigo.
+- 28/11: **duas divergências entre a demonstração e o servidor antigo, decididas pelo `03`**: o login de quem teve os
+  dados excluídos é `removido-` com o fim do id da própria pessoa (na demonstração, de um id sorteado; o que aparece é
+  igual), e quem deixa de ser da loja no meio do pedido recebe 403 "Seu acesso a esta loja está desativado." (na
+  demonstração, 401). A ordem geral da decisão 2.3 poria a demonstração na frente; o `03`, aprovado, já fixava o servidor.
+- 28/11: **o limite de usuários ativos da loja** (Adm. Sup → Ajustes desta loja: cadastrar ou reativar acima dele dá 409)
+  chega com o módulo Ferramentas do Adm. Sup, junto com os ajustes da loja de onde ele vem (03 §3.3).
