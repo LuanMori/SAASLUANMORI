@@ -1,28 +1,29 @@
 // static/js/formulario.js — os formulários que vão pelo HTMX (decisão T22): enquanto o pedido vai, o botão de enviar fica
 // desligado com o texto de [data-salvando] ("Salvando…"), e volta quando a resposta chega, como o "enviando" das telas
-// antigas. Os avisos de cada campo chegam do servidor nos marcadores [data-erro-campo]; o campo com aviso ganha a
-// classe campo-com-erro e o aria-invalid="true", como no React (legacy/web/src/painel/TelaCompras.tsx:416-422).
+// antigas; um botão fora de formulário também pode ter o [data-salvando] dele ("Excluindo…"). Os avisos de cada campo
+// chegam do servidor nos marcadores [data-erro-campo]; o campo com aviso ganha a classe campo-com-erro e o
+// aria-invalid="true", como no React (legacy/web/src/painel/TelaCompras.tsx:416-422).
 (function () {
   'use strict';
 
-  function botaoDe(form) {
-    return form && form.querySelector ? form.querySelector('button[type=submit]') : null;
+  // o botão que muda enquanto o pedido vai: o de enviar do formulário, ou o próprio botão com [data-salvando] ("Excluindo…")
+  function botaoDe(elt) {
+    if (!elt || !elt.matches) return null;
+    if (elt.matches('button[data-salvando]')) return elt;
+    return elt.matches('form[data-salvando]') ? elt.querySelector('button[type=submit]') : null;
   }
 
   document.addEventListener('htmx:beforeRequest', function (e) {
-    var form = e.detail.elt;
-    if (!form || !form.matches || !form.matches('form[data-salvando]')) return;
-    var botao = botaoDe(form);
+    var elt = e.detail.elt;
+    var botao = botaoDe(elt);
     if (!botao) return;
     if (!botao.hasAttribute('data-texto')) botao.setAttribute('data-texto', botao.textContent);
     botao.disabled = true;
-    botao.textContent = form.getAttribute('data-salvando');
+    botao.textContent = elt.getAttribute('data-salvando');
   });
 
   document.addEventListener('htmx:afterRequest', function (e) {
-    var form = e.detail.elt;
-    if (!form || !form.matches || !form.matches('form[data-salvando]')) return;
-    var botao = botaoDe(form);
+    var botao = botaoDe(e.detail.elt);
     if (!botao || !botao.hasAttribute('data-texto')) return;
     botao.disabled = false;
     botao.textContent = botao.getAttribute('data-texto');

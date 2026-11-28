@@ -62,9 +62,18 @@ public class Usuario extends BaseTenantEntity {
     }
 
     public Usuario(String usuario, String nome, Papel papel, String senhaHash) {
+        this(usuario, nome, papel, List.of(), senhaHash);
+    }
+
+    /**
+     * Um usuário novo, cadastrado pelo Dono, pelo Administrador ou pelo suporte, com a senha provisória (no primeiro
+     * acesso, a pessoa cria a dela) e, no Personalizado, as funções escolhidas.
+     */
+    public Usuario(String usuario, String nome, Papel papel, List<String> permissoes, String senhaHash) {
         this.usuario = usuario;
         this.nome = nome;
         this.papel = papel;
+        this.permissoes = permissoes.toArray(String[]::new);
         this.senhaHash = senhaHash;
     }
 
@@ -121,5 +130,42 @@ public class Usuario extends BaseTenantEntity {
         this.senhaHash = novoHash;
         this.senhaProvisoria = false;
         definirTentativas(Tentativas.SEM_TENTATIVAS);
+    }
+
+    public void renomear(String nome) {
+        this.nome = nome;
+    }
+
+    /** O papel e as funções (só o Personalizado tem funções; nos outros papéis, a lista fica vazia). */
+    public void definirPapel(Papel papel, List<String> permissoes) {
+        this.papel = papel;
+        this.permissoes = permissoes.toArray(String[]::new);
+    }
+
+    public void definirAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    /**
+     * Senha provisória criada pelo Dono, pelo Administrador ou pelo suporte: a anterior deixa de valer e o bloqueio por
+     * senhas erradas some ({@code legacy/api/src/usuarios/usuarios.service.ts:155-171}).
+     */
+    public void redefinirSenha(String novoHash) {
+        this.senhaHash = novoHash;
+        this.senhaProvisoria = true;
+        definirTentativas(Tentativas.SEM_TENTATIVAS);
+    }
+
+    /**
+     * LGPD: apaga o nome, o login, a senha e o último acesso; a linha fica, como "Usuário removido", para o histórico
+     * continuar dizendo que alguém fez aquilo ({@code usuarios.service.ts:173-198}).
+     */
+    public void excluirDados(String loginRemovido) {
+        this.nome = RegrasDoUsuario.NOME_USUARIO_REMOVIDO;
+        this.usuario = loginRemovido;
+        this.senhaHash = null;
+        this.senhaProvisoria = true;
+        definirTentativas(Tentativas.SEM_TENTATIVAS);
+        this.ultimoAcessoEm = null;
     }
 }

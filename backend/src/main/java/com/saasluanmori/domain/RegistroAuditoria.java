@@ -3,6 +3,7 @@ package com.saasluanmori.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -57,7 +58,8 @@ public class RegistroAuditoria extends BaseTenantEntity {
         return alvoId;
     }
 
+    /** Os detalhes, só para ler, na ordem gravada (um valor nulo no JSON fica nulo). */
     public Map<String, Object> getDetalhes() {
-        return Map.copyOf(detalhes);
+        return Collections.unmodifiableMap(detalhes);
     }
 }

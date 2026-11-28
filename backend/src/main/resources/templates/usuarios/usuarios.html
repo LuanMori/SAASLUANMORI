@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--/* A aba Usuários (legacy/web/src/painel/TelaUsuarios.tsx:103-350; docs/migracao/01-MAPA-DE-TELAS.md §13): a equipe da
+       loja, o que cada papel pode fazer e o histórico. As janelas chegam pelo HTMX e entram no fim desta parte, como no React
+       (usuarios/janelas.html). Os pedaços que o React trocava sozinho (o aviso, o erro, a equipe e o histórico depois de
+       recarregar) voltam do servidor no lugar deles (hx-swap-oob); o cartão das permissões nunca volta, para ficar aberto
+       ou fechado como a pessoa deixou. O aviso e o erro ficam marcados (escondidos) quando não há o que mostrar, para
+       terem onde entrar. O texto fica junto das marcas onde o React não deixava espaço. */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="conteudo" class="rel us">
+  <header class="vg-topo">
+    <div>
+      <h1>Usuários</h1>
+      <p class="suave">Quem pode entrar nesta loja e o que cada um pode fazer. Cada pessoa tem o próprio usuário e senha.</p>
+    </div>
+    <button th:if="${equipe != null}" type="button" class="botao botao-primario" th:attr="hx-get=@{/usuarios/novo}" hx-target="closest .us" hx-swap="beforeend" data-abre-janela data-foco="novo-usuario">+ Novo usuário</button>
+  </header>
+
+  <p th:if="${equipe == null}" class="alerta alerta-erro" role="alert" th:text="${erro}">erro</p>
+  <th:block th:if="${equipe != null}">
+  <th:block th:replace="~{usuarios/usuarios :: aviso(false)}"></th:block>
+  <th:block th:replace="~{usuarios/usuarios :: erro(false)}"></th:block>
+  <section th:replace="~{usuarios/usuarios :: equipe(false)}"></section>
+
+  <section class="card card-plano" aria-labelledby="us-perm-titulo">
+    <div class="card-cabeca">
+      <h2 id="us-perm-titulo">O que cada papel pode fazer</h2>
+      <button type="button" class="link" aria-expanded="false" data-ver-permissoes>Ver</button>
+    </div>
+    <template data-permissoes>
+      <div class="tabela-caixa">
+        <table class="tabela us-permissoes">
+          <thead>
+            <tr>
+              <th>Permissão</th>
+              <th th:each="p : ${papeisDeLoja}" class="numero" th:text="${p}">Dono</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="linha : ${permissoes}">
+              <td data-rotulo="Permissão" th:text="${linha.texto}">Permissão</td>
+              <td th:each="c : ${linha.celulas}" th:attr="data-rotulo=${c.papel}" class="numero"><span th:class="${c.suave} ? 'suave'" th:attr="aria-label=${c.rotulo}" th:text="${c.texto}">✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </section>
+
+  <section th:replace="~{usuarios/usuarios :: historico(false)}"></section>
+  </th:block>
+</div>
+
+<!--/* O aviso de que deu certo ({aviso && <p className="alerta" role="status">}). */-->
+<th:block th:fragment="aviso(oob)">
+<p th:if="${aviso != null}" id="us-aviso" data-aviso-da-parte class="alerta" role="status" th:attr="hx-swap-oob=${oob} ? 'true' : null" th:text="${aviso}">aviso</p>
+<p th:unless="${aviso != null}" id="us-aviso" data-aviso-da-parte hidden th:attr="hx-swap-oob=${oob} ? 'true' : null"></p>
+</th:block>
+
+<!--/* O erro de uma ação fora das janelas ({erro && <p className="alerta alerta-erro" role="alert">}). */-->
+<th:block th:fragment="erro(oob)">
+<p th:if="${erro != null}" id="us-erro" data-erro-da-parte class="alerta alerta-erro" role="alert" th:attr="hx-swap-oob=${oob} ? 'true' : null" th:text="${erro}">erro</p>
+<p th:unless="${erro != null}" id="us-erro" data-erro-da-parte hidden th:attr="hx-swap-oob=${oob} ? 'true' : null"></p>
+</th:block>
+
+<!--/* A equipe da loja (TelaUsuarios.tsx:134-216). */-->
+<section th:fragment="equipe(oob)" class="card card-plano" aria-labelledby="us-lista-titulo" th:attr="hx-swap-oob=${oob} ? 'outerHTML:section[aria-labelledby=us-lista-titulo]' : null">
+  <div class="card-cabeca">
+    <h2 id="us-lista-titulo">Equipe da loja</h2>
+    <span class="suave" th:text="|${ativos} ativos|">0 ativos</span>
+  </div>
+  <div class="tabela-caixa">
+    <table class="tabela us-tabela">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Usuário</th>
+          <th>Papel</th>
+          <th>Situação</th>
+          <th>Último acesso</th>
+          <th><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${equipe}" th:class="${u.ativo} ? null : 'us-inativo'">
+          <td data-rotulo="Nome"><th:block th:text="${u.nome}">Nome</th:block><small th:if="${u.ehEu}" class="suave"> (você)</small></td>
+          <td data-rotulo="Usuário" class="mono" th:text="${u.login}">login</td>
+          <td data-rotulo="Papel"><th:block th:text="${u.papel}">Papel</th:block><small th:if="${u.funcoes != null}" class="suave" th:text="| · ${u.funcoes}|"> · 1 função</small></td>
+          <td data-rotulo="Situação"><span th:class="|us-situacao ${u.classeDaSituacao}|" th:text="${u.situacao}">Ativo</span></td>
+          <td data-rotulo="Último acesso" class="suave" th:text="${u.ultimoAcesso}">—</td>
+          <td data-rotulo="Ações" class="us-acoes"><th:block th:if="${u.podeEditar}"><button type="button" class="link" th:attr="aria-label=|Editar ${u.nome}|,hx-get=@{/usuarios/{id}/editar(id=${u.id})},data-foco=|editar-${u.id}|" hx-target="closest .us" hx-swap="beforeend" data-abre-janela>Editar</button><th:block th:if="${u.podeAlternar}"><button type="button" class="link" th:attr="aria-label=|${u.ativo ? 'Desativar' : 'Reativar'} ${u.nome}|,hx-post=@{/usuarios/{id}/{acao}(id=${u.id},acao=${u.ativo ? 'desativar' : 'reativar'})},data-foco=|ativo-${u.id}|" hx-target="closest section" hx-swap="outerHTML" data-limpa-avisos th:text="${u.ativo} ? 'Desativar' : 'Reativar'">Desativar</button><button th:if="${u.ativo}" type="button" class="link" th:attr="aria-label=|Nova senha para ${u.nome}|,hx-get=@{/usuarios/{id}/senha(id=${u.id})},data-foco=|senha-${u.id}|" hx-target="closest .us" hx-swap="beforeend" data-abre-janela>Nova senha</button></th:block><button th:if="${u.podeExcluir}" type="button" class="link us-perigo" th:attr="aria-label=|Excluir os dados de ${u.nome}|,hx-get=@{/usuarios/{id}/excluir-dados(id=${u.id})},data-foco=|excluir-${u.id}|" hx-target="closest .us" hx-swap="beforeend" data-abre-janela>Excluir dados</button></th:block></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="card-rodape">Desativar tira o acesso na hora (as sessões abertas terminam) e mantém o histórico. Para trocar a sua própria senha, use a aba Meu usuário (ou clique no seu nome, no canto de baixo da barra lateral).</p>
+</section>
+
+<!--/* O histórico (TelaUsuarios.tsx:220-253): quem fez o quê nos últimos 40 registros. */-->
+<section th:fragment="historico(oob)" class="card card-plano" aria-labelledby="us-hist-titulo" th:attr="hx-swap-oob=${oob} ? 'outerHTML:section[aria-labelledby=us-hist-titulo]' : null">
+  <div class="card-cabeca">
+    <h2 id="us-hist-titulo">Histórico</h2>
+    <span class="suave">Quem fez o quê (últimos 40 registros)</span>
+  </div>
+  <p th:if="${historico.isEmpty()}" class="vazio">Nada registrado ainda.</p>
+  <div th:unless="${historico.isEmpty()}" class="tabela-caixa">
+    <table class="tabela us-historico">
+      <thead>
+        <tr>
+          <th>Quando</th>
+          <th>Quem</th>
+          <th>O quê</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="h : ${historico}">
+          <td data-rotulo="Quando" class="mono" th:text="${h.quando}">28/11/2026 14:05</td>
+          <td data-rotulo="Quem"><th:block th:if="${h.quem != null}" th:text="${h.quem}">Ana</th:block><span th:if="${h.quem == null}" class="suave">—</span></td>
+          <td data-rotulo="O quê" th:text="${h.oQue}">O quê</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!--/* Depois de uma ação na janela: o aviso, a equipe e o histórico de novo (o erro no alto fica como estava, como o fechar do
+       React); a janela some porque a resposta entra no lugar dela vazia. */-->
+<th:block th:fragment="recarregar">
+<th:block th:replace="~{usuarios/usuarios :: aviso(true)}"></th:block>
+<section th:replace="~{usuarios/usuarios :: equipe(true)}"></section>
+<section th:replace="~{usuarios/usuarios :: historico(true)}"></section>
+</th:block>
+
+<!--/* Só a equipe e o histórico de novo, sem mexer nos avisos (fechar "Usuário criado" ou "Senha provisória criada"). */-->
+<th:block th:fragment="listas">
+<section th:replace="~{usuarios/usuarios :: equipe(true)}"></section>
+<section th:replace="~{usuarios/usuarios :: historico(true)}"></section>
+</th:block>
+
+<!--/* Desativar ou reativar deu certo: a equipe volta no lugar dela; o aviso, o erro (que some) e o histórico, por fora. */-->
+<th:block th:fragment="alternado">
+<section th:replace="~{usuarios/usuarios :: equipe(false)}"></section>
+<th:block th:replace="~{usuarios/usuarios :: aviso(true)}"></th:block>
+<th:block th:replace="~{usuarios/usuarios :: erro(true)}"></th:block>
+<section th:replace="~{usuarios/usuarios :: historico(true)}"></section>
+</th:block>
+
+<!--/* Uma recusa fora das janelas: o aviso some e o erro aparece no alto ({setAviso(null); setErro(...)}). */-->
+<th:block th:fragment="recusa">
+<th:block th:replace="~{usuarios/usuarios :: aviso(true)}"></th:block>
+<th:block th:replace="~{usuarios/usuarios :: erro(true)}"></th:block>
+</th:block>
+
+<!--/* A lista não pôde ser lida (a pessoa perdeu a permissão): só o topo e o erro, como o estado "bloqueado" do React. */-->
+<th:block th:fragment="bloqueado">
+<div class="rel us" hx-swap-oob="outerHTML:.us">
+  <header class="vg-topo">
+    <div>
+      <h1>Usuários</h1>
+      <p class="suave">Quem pode entrar nesta loja e o que cada um pode fazer. Cada pessoa tem o próprio usuário e senha.</p>
+    </div>
+  </header>
+  <p class="alerta alerta-erro" role="alert" th:text="${erro}">erro</p>
+</div>
+</th:block>
+</body>
+</html>

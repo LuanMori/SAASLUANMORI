@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!--/* As janelas da aba Usuários (legacy/web/src/painel/TelaUsuarios.tsx:262-280,352-739, na janela Modal de
+       legacy/web/src/painel/caixa/Modal.tsx:51-65; docs/migracao/01-MAPA-DE-TELAS.md §13). O comportamento da janela fica em
+       static/js/janela.js; o "Salvando…", em static/js/formulario.js; os cartões do papel, o acesso do Personalizado tela por
+       tela e o login em minúsculas, em static/js/usuarios.js. O acesso do Personalizado só existe na janela com o
+       Personalizado marcado, como no React: fora disso ele fica guardado no <template data-acesso>, no lugar onde entra. Os
+       avisos chegam pelo HTMX nos marcadores escondidos; o que foi digitado continua nos campos. */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* "Novo usuário" (ModalNovoUsuario, TelaUsuarios.tsx:497-575). */-->
+<div th:fragment="novo" class="modal-fundo">
+  <div th:class="${personalizado} ? 'modal-caixa modal-larga' : 'modal-caixa'" role="dialog" aria-modal="true" aria-labelledby="us-janela-titulo">
+    <h2 id="us-janela-titulo" class="modal-titulo">Novo usuário</h2>
+    <form class="modal-form" novalidate th:attr="hx-post=@{/usuarios}" hx-swap="none" data-salvando="Salvando…" data-usuario>
+      <p class="modal-sub">A pessoa entra com o usuário e a senha provisória; no primeiro acesso ela cria a própria senha.</p>
+      <div class="modal-grade">
+        <div class="campo">
+          <label for="us-nome">Nome</label>
+          <input id="us-nome" name="nome" maxlength="120" autocomplete="off">
+          <span id="us-erro-nome" hidden></span>
+        </div>
+        <div class="campo">
+          <label for="us-login">Usuário (login)</label>
+          <input id="us-login" name="usuario" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="ex.: maria.silva" autocomplete="off" data-minusculas>
+          <span id="us-erro-usuario" hidden></span>
+        </div>
+      </div>
+      <fieldset th:replace="~{usuarios/janelas :: papel(true)}"></fieldset>
+      <p th:if="${soPeloSuporte != null}" class="modal-dica" th:text="${soPeloSuporte}">dica</p>
+      <th:block th:replace="~{usuarios/janelas :: acesso(true)}"></th:block>
+      <div class="campo">
+        <label for="us-senha">Senha provisória</label>
+        <div class="us-senha-linha"><input th:replace="~{usuarios/janelas :: campoDaSenha(id='us-senha', valor=${senha})}"><button type="button" class="botao" th:attr="hx-get=@{/usuarios/senha-provisoria(campo='us-senha')}" hx-target="#us-senha" hx-swap="outerHTML">Gerar</button></div>
+        <span class="modal-dica">Pelo menos 8 caracteres. A pessoa troca no primeiro acesso.</span>
+        <span id="us-erro-senha" hidden></span>
+      </div>
+      <p id="us-alerta" data-alerta hidden></p>
+      <div class="modal-acoes">
+        <button type="submit" class="botao botao-primario">Cadastrar</button>
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!--/* "Editar <nome>" (ModalEditarUsuario, TelaUsuarios.tsx:577-653). Os campos escondidos guardam o que a janela mostrou,
+       para mandar só o que mudou (FormularioDeUsuario.alteracao). */-->
+<div th:fragment="editar" class="modal-fundo">
+  <div th:class="${personalizado and !ehEu} ? 'modal-caixa modal-larga' : 'modal-caixa'" role="dialog" aria-modal="true" aria-labelledby="us-janela-titulo">
+    <h2 id="us-janela-titulo" class="modal-titulo" th:text="|Editar ${u.nome}|">Editar</h2>
+    <form class="modal-form" novalidate th:attr="hx-post=@{/usuarios/{id}(id=${u.id})}" hx-swap="none" data-salvando="Salvando…" data-usuario>
+      <input type="hidden" name="nome-antes" th:value="${u.nome}">
+      <input type="hidden" name="papel-antes" th:value="${u.papel.valor()}">
+      <input th:each="p : ${antes}" type="hidden" name="permissoes-antes" th:value="${p}">
+      <div class="campo">
+        <label for="us-ed-nome">Nome</label>
+        <input id="us-ed-nome" name="nome" th:value="${u.nome}" maxlength="120" autocomplete="off">
+      </div>
+      <fieldset th:replace="~{usuarios/janelas :: papel(false)}"></fieldset>
+      <p th:if="${ehEu}" class="modal-dica">Ninguém muda o próprio papel nem as próprias funções. Peça a outro Dono.</p>
+      <p th:if="${soPeloSuporte != null}" class="modal-dica" th:text="${soPeloSuporte}">dica</p>
+      <th:block th:unless="${ehEu}"><th:block th:replace="~{usuarios/janelas :: acesso(false)}"></th:block></th:block>
+      <p class="modal-dica">O usuário (login) <span class="mono" th:text="${u.usuario}">login</span> não muda.</p>
+      <p id="us-alerta" data-alerta hidden></p>
+      <div class="modal-acoes">
+        <button type="submit" class="botao botao-primario">Salvar</button>
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!--/* "Nova senha para <nome>" (ModalNovaSenha, TelaUsuarios.tsx:655-697). */-->
+<div th:fragment="senha" class="modal-fundo">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="us-janela-titulo">
+    <h2 id="us-janela-titulo" class="modal-titulo" th:text="|Nova senha para ${u.nome}|">Nova senha</h2>
+    <form class="modal-form" novalidate th:attr="hx-post=@{/usuarios/{id}/senha(id=${u.id})}" hx-swap="none" data-salvando="Salvando…">
+      <p class="modal-sub">A senha atual deixa de valer, o bloqueio por senhas erradas some e as sessões abertas dele terminam.</p>
+      <div class="campo">
+        <label for="us-nova-senha">Senha provisória</label>
+        <div class="us-senha-linha"><input th:replace="~{usuarios/janelas :: campoDaSenha(id='us-nova-senha', valor=${senha})}"><button type="button" class="botao" th:attr="hx-get=@{/usuarios/senha-provisoria(campo='us-nova-senha')}" hx-target="#us-nova-senha" hx-swap="outerHTML">Gerar</button></div>
+        <span class="modal-dica">Pelo menos 8 caracteres. A pessoa troca no primeiro acesso.</span>
+      </div>
+      <p id="us-alerta" data-alerta hidden></p>
+      <div class="modal-acoes">
+        <button type="submit" class="botao botao-primario">Criar senha provisória</button>
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!--/* "Excluir os dados de <nome>" (ModalExcluirDados, TelaUsuarios.tsx:699-739). */-->
+<div th:fragment="excluir" class="modal-fundo">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="us-janela-titulo">
+    <h2 id="us-janela-titulo" class="modal-titulo" th:text="|Excluir os dados de ${u.nome}|">Excluir os dados</h2>
+    <div class="modal-form">
+      <p class="modal-sub">Para atender um pedido da pessoa (LGPD): o nome, o login e a senha são apagados e não dá para desfazer. O que ela fez continua no histórico, como “Usuário removido”.</p>
+      <p id="us-alerta" data-alerta hidden></p>
+      <div class="modal-acoes">
+        <button type="button" class="botao botao-perigo" th:attr="hx-post=@{/usuarios/{id}/excluir-dados(id=${u.id})}" hx-swap="none" data-salvando="Excluindo…">Excluir os dados</button>
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--/* "Usuário criado" e "Senha provisória criada" (TelaUsuarios.tsx:263-280): fechar recarrega a equipe e o histórico. */-->
+<div th:fragment="criado" class="modal-fundo" th:attr="data-ao-fechar=@{/usuarios/listas}">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="us-janela-titulo">
+    <h2 id="us-janela-titulo" class="modal-titulo" th:text="${titulo}">Usuário criado</h2>
+    <div class="modal-form">
+      <p class="modal-sub">Entregue para <strong th:text="${u.nome}">Nome</strong> o usuário <strong class="mono" th:text="${u.usuario}">login</strong> e a senha provisória abaixo. No primeiro acesso, a pessoa cria a própria senha (esta deixa de valer).</p>
+      <p class="us-senha-mostrada mono" aria-label="Senha provisória" th:text="${senha}">senha</p>
+      <div class="modal-acoes">
+        <button type="button" class="botao botao-primario" data-fechar>Pronto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--/* O papel em cartões (EscolhaDoPapel, TelaUsuarios.tsx:383-423): Vendedor ou Personalizado; Dono e Administrador, só o
+       suporte (ou o papel atual, ao editar alguém que já é). */-->
+<fieldset th:fragment="papel(comAviso)" class="us-papel">
+  <legend>Papel</legend>
+  <div class="us-papel-opcoes"><th:block th:each="c : ${cartoes}"><label th:replace="~{usuarios/janelas :: cartao(${c})}"></label></th:block></div>
+  <th:block th:unless="${outros.isEmpty()}">
+  <p class="us-papel-grupo" th:text="${rotuloDosOutros}">Papel atual</p>
+  <div class="us-papel-opcoes"><th:block th:each="c : ${outros}"><label th:replace="~{usuarios/janelas :: cartao(${c})}"></label></th:block></div>
+  </th:block>
+  <span th:if="${comAviso}" id="us-erro-papel" hidden></span>
+</fieldset>
+
+<label th:fragment="cartao(c)" th:class="|us-papel-cartao${c.marcado ? ' us-papel-on' : ''}${c.desligado ? ' us-papel-off' : ''}|"><input type="radio" name="papel" th:value="${c.valor}" th:checked="${c.marcado}" th:disabled="${c.desligado}"><span class="us-papel-texto"><b th:text="${c.nome}">Vendedor</b><small th:text="${c.descricao}">descrição</small></span></label>
+
+<!--/* O que o Personalizado acessa, tela por tela (AcessoDoPersonalizado, TelaUsuarios.tsx:431-493). Com o Personalizado
+       marcado, entra na janela; sem ele, fica guardado no <template data-acesso>, que marca o lugar. */-->
+<th:block th:fragment="acesso(comAviso)">
+<th:block th:if="${personalizado}"><fieldset th:replace="~{usuarios/janelas :: painelDoAcesso(${comAviso})}"></fieldset></th:block>
+<template data-acesso><th:block th:unless="${personalizado}"><fieldset th:replace="~{usuarios/janelas :: painelDoAcesso(${comAviso})}"></fieldset></th:block></template>
+</th:block>
+
+<fieldset th:fragment="painelDoAcesso(comAviso)" class="us-acesso">
+  <legend>O que esta pessoa acessa</legend>
+  <p class="modal-dica">Marque as telas e, em cada uma, o que mais ela pode fazer. A Visão geral, a consulta de produtos e o Suporte são de todos.</p>
+  <div class="us-acesso-telas">
+    <div th:each="t : ${telas}" th:class="|us-acesso-tela${t.marcada ? ' us-acesso-on' : ''}|" role="group" th:attr="aria-label=${t.tela}">
+      <label th:if="${t.acesso != null}" class="us-acesso-nome"><input type="checkbox" name="permissoes" th:value="${t.acesso}" th:checked="${t.marcada}" th:attr="aria-describedby=${t.descricao != null} ? ${t.idDaDescricao} : null" data-acesso-da-tela><th:block th:text="${t.tela}">Tela</th:block></label>
+      <span th:if="${t.acesso == null}" class="us-acesso-nome us-acesso-de-todos" th:text="${t.tela}">Tela</span>
+      <small th:if="${t.descricao != null}" th:id="${t.idDaDescricao}" class="us-acesso-desc" th:text="${t.descricao}">descrição</small>
+      <div th:unless="${t.extras.isEmpty()}" class="us-acesso-extras"><label th:each="x : ${t.extras}" th:class="${x.liberado} ? null : 'us-acesso-off'"><input type="checkbox" name="permissoes" th:value="${x.chave}" th:checked="${x.marcado}" th:disabled="${!x.liberado}"><th:block th:text="${x.texto}">extra</th:block></label></div>
+    </div>
+  </div>
+  <span th:if="${comAviso}" id="us-erro-permissoes" hidden></span>
+</fieldset>
+
+<!--/* O campo da senha provisória (CampoSenhaProvisoria, TelaUsuarios.tsx:352-366); "Gerar" troca o campo por outro, com
+       outra senha sorteada no servidor. */-->
+<input th:fragment="campoDaSenha(id, valor)" th:id="${id}" name="senha" th:value="${valor}" autocomplete="new-password" spellcheck="false" maxlength="128" class="mono">
+
+<!--/* Uma recusa na janela "Novo usuário": o aviso de cada campo e, se veio do servidor, o aviso geral. */-->
+<th:block th:fragment="avisosDoNovo">
+<span th:each="campo : ${campos}" th:id="|us-erro-${campo}|" hx-swap-oob="true" th:class="${erros.get(campo) != null} ? 'campo-erro'" th:hidden="${erros.get(campo) == null}" th:text="${erros.get(campo)}"></span>
+<th:block th:if="${comAlerta}">
+<p th:if="${erroGeral != null}" id="us-alerta" hx-swap-oob="true" data-alerta class="alerta alerta-erro" role="alert" th:text="${erroGeral}">erro</p>
+<p th:if="${erroGeral == null}" id="us-alerta" hx-swap-oob="true" data-alerta hidden></p>
+</th:block>
+</th:block>
+
+<!--/* Uma recusa nas outras janelas: o aviso geral. */-->
+<p th:fragment="alerta" id="us-alerta" hx-swap-oob="true" data-alerta class="alerta alerta-erro" role="alert" th:text="${erroGeral}">erro</p>
+
+<!--/* Nada mudou na janela de editar: a resposta vazia entra no lugar dela, e ela fecha. */-->
+<th:block th:fragment="nada"></th:block>
+</body>
+</html>
