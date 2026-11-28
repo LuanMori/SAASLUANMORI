@@ -1,6 +1,7 @@
 package com.saasluanmori.repository;
 
 import com.saasluanmori.domain.Fornecedor;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,4 +17,7 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, UUID> {
 
     /** Quem já tem o documento na loja (no máximo um: o banco não deixa repetir). */
     List<Fornecedor> findByTenantIdAndDocumento(UUID tenantId, String documento);
+
+    /** Os fornecedores da loja com esses ids (os nomes de hoje, no histórico). */
+    List<Fornecedor> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 }

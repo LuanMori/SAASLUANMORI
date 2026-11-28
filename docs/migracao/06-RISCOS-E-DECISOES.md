@@ -267,6 +267,22 @@ iguais porque as telas citam um deles: "A senha do suporte é trocada pelo scrip
   `legacy/web/src/api.ts:973-984`) onde o pedido saiu: no aviso geral da janela ou no alto da parte.
 - O token de CSRF recusado num pedido do HTMX (a pessoa saiu e entrou de novo em outra aba) recarrega a página com a
   sessão atual (`HX-Refresh`), em vez de a página de erro entrar no meio da tela (`config/PedidoRecusadoHandler.java`).
+- Na aba Usuários (Fase 4), o React trocava pedaços da aba sem mexer nos outros, e o sistema novo faz igual:
+  - a resposta pode entrar no lugar da própria janela: vira outra janela ("Usuário criado", "Senha provisória
+    criada"), que devolve o foco ao mesmo botão quando fecha, ou entra vazia e a janela só fecha (editar sem mudar
+    nada);
+  - o aviso, o erro, a equipe e o histórico voltam do servidor no lugar deles (`hx-swap-oob`); o cartão "O que cada
+    papel pode fazer" nunca volta, para ficar aberto ou fechado como a pessoa deixou; o erro do alto continua depois de
+    um sucesso numa janela, como o `fechar` do React;
+  - um pedaço trocado por fora com o foco dentro devolve o foco ao botão equivalente do pedaço novo (`data-foco`);
+  - a janela com `data-ao-fechar` pede a lista de novo ao fechar, como o React recarregava; esse pedido, sem rede, não
+    mostra aviso (`X-Recarregar`), como o `recarregar` das telas antigas (`legacy/web/src/painel/usarCarga.ts:21-33`);
+  - o aviso e o erro do alto têm marcadores próprios (`data-aviso-da-parte`, `data-erro-da-parte`), e a falha de rede
+    numa ação fora das janelas entra no marcador de erro, sumindo com o aviso, como o `alternarAtivo`;
+  - os campos escondidos de uma janela não recebem o foco (a de editar guarda neles o que mostrou, T28).
+- A janela de criar a senha provisória nova confere a senha com o login e o nome da pessoa antes de mandar, como a tela
+  antiga, mas depois de conferir que quem pede pode ver a pessoa (a tela antiga já tinha os dados na lista; o
+  servidor não mostra os dados de ninguém a quem perdeu a permissão).
 
 ### T23. As partes ainda não reconstruídas
 
@@ -314,6 +330,28 @@ posiciona as letras depois de cada pedaço com uma diferença de fração de pix
 inteiro. As caixas, as cores e as fontes ficam iguais (conferido nas comparações lado a lado); sobram poucos pixels de
 suavização das letras, que não se veem. A reconstrução não imita os pedaços.
 
+### T28. A alteração de um usuário manda só o que mudou
+
+A janela de editar da tela antiga comparava o que a pessoa deixou na janela com o que ela mostrou ao abrir e mandava só
+o que mudou (`ModalEditarUsuario.enviar`, `legacy/web/src/painel/TelaUsuarios.tsx:603-611`); nada mudou, a janela só
+fechava. **Decisão**: a janela guarda em campos escondidos o que mostrou (o nome, o papel e as funções), e o servidor
+faz a mesma conta (`web/FormularioDeUsuario.java`). Assim a alteração que outra pessoa fez nesse meio-tempo, num campo
+que esta não mexeu, não é desfeita. As regras de quem mexe em quem são conferidas com o que está gravado no banco, não
+com os campos escondidos.
+
+### T29. A negação do banco chega à pessoa como 403
+
+O servidor antigo transformava a negação da segunda barreira, no banco (a trava de usuários, o RLS ou um GRANT: código
+42501, "permission denied" ou "usuarios: "), em 403 "Você não tem permissão para fazer isso.", com um aviso no log
+(`legacy/api/src/http/filtro-erros.ts:47-51,83-86`; 03 §3.4). **Decisão**: o mesmo, em dois lugares:
+- o serviço de usuários, onde fica a trava do banco, devolve essa recusa como as outras dele, e ela aparece no lugar
+  certo (na janela ou no alto da aba) (`service/UsuarioService.java`, `service/NegadoPeloBanco.java`);
+- nas outras telas, a rede de segurança (`web/NegacaoDoBanco.java`): num pedido do HTMX, nada é trocado e a mensagem
+  vai no cabeçalho `X-Recusa`, que o `static/js/htmx-config.js` mostra onde o pedido saiu; numa página inteira, a página
+  de erro do 403.
+
+Os outros erros continuam sendo erros (500, "Erro interno. Tente novamente.").
+
 ## 3. Divergências entre as fontes do sistema antigo
 
 Ordem que vale (decisão 2.3): `legacy/core` → `apiLocal.ts` (demonstração) → `api.ts` → `legacy/api`. Encontradas na
@@ -324,6 +362,8 @@ Fase 1:
 | Histórico | só acrescenta (`legacy/core/src/auditoria.ts:4`) | guarda as últimas 2000 linhas (`legacy/web/src/demo/usuariosDemo.ts:65,232`) | o core (T8) |
 | Autorização dada com senha | vale 4 horas (`legacy/core/src/venda.ts:91-92`) | perdida ao recarregar a página (`apiLocal.ts:570-572`) | o core (T7) |
 | Conferência da cópia de segurança | SHA-256, com a chave do servidor prevista (`copiaDaLoja.ts:10-12`) | SHA-256 sem chave | o core (T10) |
+| Login de quem teve os dados excluídos (LGPD) | o core só dá o nome, "Usuário removido" (`legacy/core/src/usuario.ts:29-30`) | `removido-` e os 24 últimos caracteres de um id sorteado (`legacy/web/src/demo/usuariosDemo.ts:518`); o servidor antigo usa o id da própria pessoa (`legacy/api/src/usuarios/usuarios.service.ts:185`) | o `03` §3.3, que já fixava o id da pessoa: o que aparece é igual ("removido-" e 24 letras e números); Fase 4, Usuários |
+| Quem faz deixou de ser da loja no meio do pedido | — | 401 "Sua sessão terminou. Entre de novo." (`usuariosDemo.ts:393-400`); o servidor antigo, 403 "Seu acesso a esta loja está desativado." (`usuarios.service.ts:66-81`) | o `03` §3.2 (o servidor antigo): no sistema novo, a sessão já confere a pessoa a cada pedido, e só esse instante fica de fora; Fase 4, Usuários |
 | Saída por falta de uso no histórico | lê o motivo da saída e mostra "por falta de uso" (`legacy/core/src/perfil.ts:74`); o servidor antigo gravava `sessao.saiu` sem motivo (`legacy/api/src/auth/sessao.service.ts:385`) | grava `{"motivo": "inatividade"}` (`legacy/web/src/demo/usuariosDemo.ts:309-314`) | o core e a demonstração (ordem da decisão 2.3; Fase 4, Meu usuário) |
 
 Fora do core, a senha também difere: a demonstração guarda PBKDF2 do navegador (`pbkdf2$<iterações>$<sal>$<hash>`,

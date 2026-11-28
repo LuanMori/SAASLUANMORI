@@ -13,6 +13,9 @@ public interface AuditoriaRepository extends JpaRepository<RegistroAuditoria, UU
 
     List<RegistroAuditoria> findByTenantIdOrderByCriadoEmDescIdDesc(UUID tenantId);
 
+    /** Os últimos registros da loja, do mais novo para o mais antigo (desempate pelo id): o Histórico da aba Usuários. */
+    List<RegistroAuditoria> findByTenantIdOrderByCriadoEmDescIdDesc(UUID tenantId, Pageable quantos);
+
     /** As entradas e saídas da pessoa nesta loja, da mais recente para trás (aba Meu usuário). */
     @Query("select r from RegistroAuditoria r where r.tenantId = :loja and r.criadoPor = :pessoa and r.acao in ('sessao.entrou', 'sessao.saiu')"
             + " order by r.criadoEm desc, r.id desc")
