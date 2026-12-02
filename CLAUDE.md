@@ -17,7 +17,7 @@
   sem ser executado.
 - **Referência nova (decisão do Luan em 02/12/2026):** o HTML que o Luan mandou,
   `docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`, vale para tudo o que
-  `docs/migracao/09-REFERENCIA-NOVA.md` cobre, menos as decisões D7 a D9 dele. Ele não se altera nem se regera, e pode
+  `docs/migracao/09-REFERENCIA-NOVA.md` cobre, menos as decisões D8 a D10 dele. Ele não se altera nem se regera, e pode
   ser aberto no navegador do mesmo jeito, só para olhar e comparar.
 - Cor principal: verde `#0b7f55`. A barra lateral é cópia da do DaniPets V9.3.3. Abas que ainda não
   foram trabalhadas ficam em branco até chegar a vez delas. A aba Suporte deixou de ser assim em 02/12/2026: como no HTML
