@@ -4,7 +4,12 @@
 
 **Fase 4 — demais módulos, em andamento** (desde 28/11/2026), na ordem da tabela abaixo, cada um com o template da
 Fase 3 (o módulo de referência, Fornecedores, PR #9). Prontos: **Meu usuário** (PR #10) e **Usuários** (PR #11).
-Próximo: **Produtos e estoque**.
+Próximo: o **retrabalho da referência nova** (a entrada à noite e o cartão do Suporte, `09` §5) e, depois,
+**Produtos e estoque**.
+
+**02/12/2026: a referência nova** (decisão D6). As mudanças do HTML que o Luan mandou entram na reconstrução, menos as
+exceções D7 a D9. O arquivo, a lista exata das diferenças e a explicação de cada uma estão em
+[`09-REFERENCIA-NOVA.md`](09-REFERENCIA-NOVA.md) e em `docs/migracao/referencia/`.
 
 **02/12/2026: o trabalho passou para o Codex**, a pedido do Luan. A ordem de serviço, com o que foi feito, o que falta,
 o template de cada módulo, a comparação com a demonstração e quando parar, está em
@@ -102,6 +107,14 @@ O que foi feito:
   - a negação do banco chega à pessoa como 403 "Você não tem permissão para fazer isso." em toda tela (T29);
   - decisões T28 e T29, o complemento da T22 e duas divergências entre a demonstração e o servidor antigo no `06`.
 
+- 02/12: **o HTML novo do Luan** (`sistema-padrao-loja-sem-lua.html`):
+  - os testes: 35 roteiros no Chromium, com a rede bloqueada, os 4 papéis, o uso e as tentativas de quebrar;
+  - o diff declaração por declaração com a demonstração congelada: 1041 iguais, 49 mudaram, 28 novas e 2 saíram;
+  - a especificação das mudanças no `09`;
+  - as decisões D6 a D9 do Luan e as técnicas T30 e T31;
+  - as pendências P9 a P11;
+  - o `CLAUDE.md`, o `AGENTS.md`, o `08` e a ferramenta da comparação (`DEMO_HTML`) atualizados.
+
 O que ficou pendente: ver Pendências abertas.
 
 ## Módulos
@@ -124,6 +137,7 @@ tela mostra número inventado.
 | Fornecedores (módulo de referência, Fase 3; fica na aba Compras) | ✅ concluído | #9 | 36 | ✅ | ✅ | ✅ igual à demonstração pixel a pixel (falta só o "+ Registrar compra", do módulo Compras) |
 | Meu usuário | ✅ concluído | #10 | 16 | ✅ | ✅ | ✅ igual à demonstração em todos os estados (T27: frações de pixel no texto) |
 | Usuários (com o Histórico e "O que cada papel pode fazer") | ✅ concluído | #11 | 70 | ✅ | ✅ (e a trava do banco) | ✅ igual à demonstração em todos os estados, claro e escuro (T27: frações de pixel) |
+| Retrabalho da referência nova: a entrada à noite e o cartão do Suporte (`09` §5) | ⏳ pendente | — | — | — | — | — |
 | Produtos e estoque | ⏳ pendente | — | — | — | — | — |
 | Clientes (cadastro, busca, conta, fiado e LGPD) | ⏳ pendente | — | — | — | — | — |
 | Frente de caixa (venda, desconto e autorização, cancelamento, devolução, carrinho) | ⏳ pendente | — | — | — | — | — |
@@ -136,7 +150,7 @@ tela mostra número inventado.
 | Relatórios (com o Excel) | ⏳ pendente | — | — | — | — | — |
 | Dados e backup (dados e regras da loja, com o logo e a descrição na barra lateral; planilhas, cópia de segurança, vendas antigas) | ⏳ pendente | — | — | — | — | — |
 | Ferramentas do Adm. Sup (atualizações e avisos, ajustes da loja, visões sob medida, manutenção, registro de erros) | ⏳ pendente | — | — | — | — | — |
-| Suporte (em branco, como no sistema antigo: `legacy/web/src/painel/TelaPainel.tsx:5-6`) | ⏳ pendente | — | — | — | — | — |
+| Suporte (o texto e o e-mail do suporte, como no HTML novo: `09` §3.2; o cartão chega com o retrabalho, e as ferramentas do Adm. Sup na aba, com o módulo delas) | ⏳ pendente | — | — | — | — | — |
 | Testes E2E (Fase 5) | ⏳ pendente | — | — | — | — | — |
 | Deploy e arquivamento (Fase 6, só com autorização) | ⏳ pendente | — | — | — | — | — |
 
@@ -154,6 +168,12 @@ tela mostra número inventado.
   Fase 6 ele vai conflitar com a reconstrução.
 - [ ] **Spring Boot 3.3.13 ou uma linha com suporte** (P4 do `06`): a 3.3 já saiu do suporte gratuito. Quanto antes a
   decisão, menos retrabalho.
+- [ ] **P9: o limite da cópia de segurança** no sistema novo. O Luan decidiu aumentar (D9), mas falta o valor. Trava o
+  módulo Dados e backup.
+- [ ] **P10: a função "Escolher se o cartão entra no banco na hora ou fica a receber"**, que sobrou na lista da
+  referência nova sem servir para nada (`09` §3.7). Até a decisão, fica na lista.
+- [ ] **P11: os pontos fracos menores achados nos testes de 02/12** (`06` §6). Até a decisão, a reconstrução repete a
+  referência.
 - [ ] **Pendências da Visão geral** (`docs/PENDENCIAS.md`, "Status: A DEFINIR"): a reconstrução repete o que estiver
   ligado (hoje 1, 2, 3, 16, 17, 18 e 19).
 
@@ -197,4 +217,13 @@ tela mostra número inventado.
   igual), e quem deixa de ser da loja no meio do pedido recebe 403 "Seu acesso a esta loja está desativado." (na
   demonstração, 401). A ordem geral da decisão 2.3 poria a demonstração na frente; o `03`, aprovado, já fixava o servidor.
 - 28/11: **o limite de usuários ativos da loja** (Adm. Sup → Ajustes desta loja: cadastrar ou reativar acima dele dá 409)
+- 02/12: **a referência nova** (D6): as mudanças do HTML do Luan entram na reconstrução, descritas no `09`. O HTML fica
+  em `docs/migracao/referencia/` e pode ser aberto no navegador como a demonstração congelada, só para olhar e comparar.
+- 02/12: **o Vendedor continua cadastrando produto novo** (D7), como na demonstração congelada.
+- 02/12: **o logo da loja é conferido como a foto do produto** (D8).
+- 02/12: **a cópia de segurança aceita mais que 50 MB** (D9); o valor é a P9.
+- 02/12: **a aba Suporte deixa de ser em branco**: mostra o texto e o e-mail do suporte, como no HTML novo. A decisão de
+  26/11 de mantê-la em branco foi substituída.
+- 02/12: **a cópia criptografada com a senha é montada no servidor**, com o envelope da referência e a conferência da
+  T10 dentro dele (T30). **A ilustração da entrada acompanha o tema** (T31).
   chega com o módulo Ferramentas do Adm. Sup, junto com os ajustes da loja de onde ele vem (03 §3.3).

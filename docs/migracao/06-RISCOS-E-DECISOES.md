@@ -14,6 +14,10 @@ chegar a vez dela.
 | D3 | 26/11/2026 | **Seguir as fases sem parar entre elas**, menos a Fase 6 (deploy), que continua só com autorização expressa. As paradas por falta de informação, ambiguidade ou comportamento não documentado continuam valendo | mensagem do Luan: "pode seguir todas as fases"; regras 1.8 e Fase 6 do prompt mestre |
 | D4 | 26/11/2026 | **Ajustes do CLAUDE.md**: `mvn -f backend/pom.xml verify` antes de cada commit, branches `migration/*` com pull request para o `teste-local-windows`, demonstração congelada, aba Suporte em branco | `07-STATUS-MODULOS.md`, Decisões tomadas; o CLAUDE.md vale sobre o prompt mestre (regra 1.9) |
 | D5 | 27/11/2026 | **A demonstração pode ser aberta no navegador para a comparação visual**: só para olhar e tirar fotos de tela ao lado do sistema novo; nada nela é alterado, e o resto do `legacy/` continua sem ser executado | resposta do Luan à pendência P8 ("Pode abrir a demo"); registrado no CLAUDE.md |
+| D6 | 02/12/2026 | **A referência nova**: as mudanças do HTML que o Luan mandou (`docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`) entram na reconstrução, menos as decididas em D7 a D9. Ele pode ser aberto no navegador como a demonstração congelada (D5), só para olhar e comparar, e não se altera nem se regera | resposta do Luan ("SIM" e "Sim, entram todas") depois dos testes do HTML; detalhes em `09-REFERENCIA-NOVA.md`; registrado no CLAUDE.md |
+| D7 | 02/12/2026 | **O Vendedor continua cadastrando produto novo** (o HTML novo tirou essa função dele; vale a demonstração congelada) | resposta do Luan ("Continua cadastrando"); `09` §1 |
+| D8 | 02/12/2026 | **O logo da loja é conferido como a foto do produto**: o arquivo que não abre como imagem é recusado com "Não foi possível abrir o logo. Escolha uma imagem PNG, JPEG ou WebP válida." | resposta do Luan ("Sim, conferir como a foto"); `09` §1 e §3.9 |
+| D9 | 02/12/2026 | **A cópia de segurança aceita mais que 50 MB** no sistema novo; o valor é a pendência P9 | resposta do Luan ("Aumentar o limite"), sem o valor; `09` §1 |
 
 ## 2. Decisões técnicas da reconstrução
 
@@ -146,6 +150,8 @@ chegar a vez dela.
   do repositório). O resto do arquivo não muda.
 - **Consequências**: cópias baixadas da demonstração (só dados de teste) não voltam no sistema novo; trocar a chave
   invalida as cópias feitas antes, e por isso a troca vai documentada no deploy (Fase 6).
+- **Complemento (02/12/2026, D6)**: a cópia passa a ir criptografada com uma senha, no envelope da referência nova (T30). A
+  conferência desta T10 continua, dentro do envelope.
 
 ### T11. Sem atraso artificial e sem dados de exemplo
 
@@ -352,6 +358,31 @@ O servidor antigo transformava a negação da segunda barreira, no banco (a trav
 
 Os outros erros continuam sendo erros (500, "Erro interno. Tente novamente.").
 
+### T30. A cópia de segurança criptografada com a senha, no servidor
+
+- **Referência nova** (`09` §3.9):
+  - o envelope `sistema-padrao/copia-protegida-v1`, com `sal` (16 bytes), `iv` (12 bytes) e `conteudo` em base64;
+  - a chave PBKDF2-HMAC-SHA256 com 600.000 iterações sobre a senha em UTF-8, sem normalizar;
+  - AES-256-GCM, com a etiqueta no fim;
+  - senha de 12 ou mais caracteres, confirmada;
+  - a demonstração faz tudo no navegador (WebCrypto).
+- **Decisão**: o sistema novo monta e criptografa a cópia **no servidor** (como a T9 e a T10), com o mesmo envelope e
+  os mesmos parâmetros (o JCA tem PBKDF2WithHmacSHA256 e AES/GCM/NoPadding).
+  - A senha chega pelo formulário, por HTTPS, só para aquela cópia, e não é gravada nem vai para o log.
+  - Dentro do envelope, a conferência é a da T10.
+  - Na restauração, o servidor abre o envelope com a senha digitada, e as mensagens são as da referência.
+- **Consequências**: como a T10 já dizia, a cópia da demonstração não volta no sistema novo, nem a do sistema novo na
+  demonstração. O limite de tamanho é a P9.
+
+### T31. A ilustração da entrada acompanha o tema
+
+- **Referência nova** (`09` §3.1): no tema escuro, o `src` do mesmo `<img>` passa a ser a loja à noite; no claro, a do
+  dia. A troca acontece sem recarregar a página.
+- **Decisão**: as duas ilustrações são geradas em Java (como a T14) e servidas pelo `IlustracaoController`; o
+  `static/js/tema.js` troca o `src` do `<img>` quando o tema muda.
+  - A da noite tem de ser igual byte a byte a `docs/migracao/referencia/ilustracao-loja-a-noite.svg`.
+  - A tela continua com um `<img>` só, como o React.
+
 ## 3. Divergências entre as fontes do sistema antigo
 
 Ordem que vale (decisão 2.3): `legacy/core` → `apiLocal.ts` (demonstração) → `api.ts` → `legacy/api`. Encontradas na
@@ -411,3 +442,6 @@ importa se essas pendências forem ligadas (seção 6).
 | P6 | Se existe produção com dados reais no sistema antigo (para o script de migração de dados da Fase 6) | na Fase 6 |
 | P7 | Descontinuar a demonstração offline | só 30 dias depois do deploy, com autorização (D2) |
 | P8 | ~~Como comparar o visual com o sistema antigo~~ — decidido em 27/11/2026 (D5): a demonstração pode ser aberta no navegador só para a comparação | — |
+| P9 | O limite de tamanho da cópia de segurança no sistema novo (D9: "Aumentar o limite", sem o valor). Até a decisão, o módulo Dados e backup para neste ponto. A referência recusa a cópia aberta com mais de 50 MB ("O arquivo passa do tamanho máximo de uma cópia de segurança (50 MB)."); o limite do arquivo do envelope segue a conta de `09` §3.9 | antes do módulo Dados e backup |
+| P10 | A função "Escolher se o cartão entra no banco na hora ou fica a receber" (`financeiro.baixa_cartao`) continua na lista de funções da referência nova, mas a escolha saiu: a baixa do cartão é sempre automática (`09` §3.7). Fica na lista, como na referência, ou sai? Até a decisão, fica | antes do módulo Financeiro |
+| P11 | Pontos fracos menores que os testes de 02/12 acharam, iguais na demonstração congelada e no HTML novo: a validade 01/01/1900 aceita na compra; o caractere invisível no nome escapando do aviso de "produto parecido"; o caractere que inverte o texto (U+202E) aceito nos nomes; a cópia com senha curta ou diferente sem dizer por quê; "Joana foi cadastrado." no masculino. Até a decisão, a reconstrução repete a referência | quando o Luan puder |
