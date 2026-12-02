@@ -14,10 +14,14 @@ chegar a vez dela.
 | D3 | 26/11/2026 | **Seguir as fases sem parar entre elas**, menos a Fase 6 (deploy), que continua só com autorização expressa. As paradas por falta de informação, ambiguidade ou comportamento não documentado continuam valendo | mensagem do Luan: "pode seguir todas as fases"; regras 1.8 e Fase 6 do prompt mestre |
 | D4 | 26/11/2026 | **Ajustes do CLAUDE.md**: `mvn -f backend/pom.xml verify` antes de cada commit, branches `migration/*` com pull request para o `teste-local-windows`, demonstração congelada, aba Suporte em branco | `07-STATUS-MODULOS.md`, Decisões tomadas; o CLAUDE.md vale sobre o prompt mestre (regra 1.9) |
 | D5 | 27/11/2026 | **A demonstração pode ser aberta no navegador para a comparação visual**: só para olhar e tirar fotos de tela ao lado do sistema novo; nada nela é alterado, e o resto do `legacy/` continua sem ser executado | resposta do Luan à pendência P8 ("Pode abrir a demo"); registrado no CLAUDE.md |
-| D6 | 02/12/2026 | **A referência nova**: as mudanças do HTML que o Luan mandou (`docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`) entram na reconstrução, menos as decididas em D7 a D9. Ele pode ser aberto no navegador como a demonstração congelada (D5), só para olhar e comparar, e não se altera nem se regera | resposta do Luan ("SIM" e "Sim, entram todas") depois dos testes do HTML; detalhes em `09-REFERENCIA-NOVA.md`; registrado no CLAUDE.md |
-| D7 | 02/12/2026 | **O Vendedor continua cadastrando produto novo** (o HTML novo tirou essa função dele; vale a demonstração congelada) | resposta do Luan ("Continua cadastrando"); `09` §1 |
-| D8 | 02/12/2026 | **O logo da loja é conferido como a foto do produto**: o arquivo que não abre como imagem é recusado com "Não foi possível abrir o logo. Escolha uma imagem PNG, JPEG ou WebP válida." | resposta do Luan ("Sim, conferir como a foto"); `09` §1 e §3.9 |
-| D9 | 02/12/2026 | **A cópia de segurança aceita mais que 50 MB** no sistema novo; o valor é a pendência P9 | resposta do Luan ("Aumentar o limite"), sem o valor; `09` §1 |
+| D7 | 02/12/2026 | **A referência nova**: as mudanças do HTML que o Luan mandou (`docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`) entram na reconstrução, menos as decididas em D8 a D10. Ele pode ser aberto no navegador como a demonstração congelada (D5), só para olhar e comparar, e não se altera nem se regera | resposta do Luan ("SIM" e "Sim, entram todas") depois dos testes do HTML; detalhes em `09-REFERENCIA-NOVA.md`; registrado no CLAUDE.md |
+| D8 | 02/12/2026 | **O Vendedor continua cadastrando produto novo** (o HTML novo tirou essa função dele; vale a demonstração congelada) | resposta do Luan ("Continua cadastrando"); `09` §1 |
+| D9 | 02/12/2026 | **O logo da loja é conferido como a foto do produto**: o arquivo que não abre como imagem é recusado com "Não foi possível abrir o logo. Escolha uma imagem PNG, JPEG ou WebP válida." | resposta do Luan ("Sim, conferir como a foto"); `09` §1 e §3.9 |
+| D10 | 02/12/2026 | **A cópia de segurança aceita mais que 50 MB** no sistema novo; o valor é a pendência P9 | resposta do Luan ("Aumentar o limite"), sem o valor; `09` §1 |
+
+A **D6** (02/12/2026, a exclusão do produto que só tem o estoque inicial) foi registrada pelo Codex na branch
+`migration/modulo-produtos-estoque` e entra no `teste-local-windows` com o PR dele. Ao juntar, esta tabela conflita:
+fique com a D6 dele e com as D7 a D10 daqui, nessa ordem.
 
 ## 2. Decisões técnicas da reconstrução
 
@@ -150,7 +154,7 @@ chegar a vez dela.
   do repositório). O resto do arquivo não muda.
 - **Consequências**: cópias baixadas da demonstração (só dados de teste) não voltam no sistema novo; trocar a chave
   invalida as cópias feitas antes, e por isso a troca vai documentada no deploy (Fase 6).
-- **Complemento (02/12/2026, D6)**: a cópia passa a ir criptografada com uma senha, no envelope da referência nova (T30). A
+- **Complemento (02/12/2026, D7)**: a cópia passa a ir criptografada com uma senha, no envelope da referência nova (T30). A
   conferência desta T10 continua, dentro do envelope.
 
 ### T11. Sem atraso artificial e sem dados de exemplo
@@ -442,6 +446,6 @@ importa se essas pendências forem ligadas (seção 6).
 | P6 | Se existe produção com dados reais no sistema antigo (para o script de migração de dados da Fase 6) | na Fase 6 |
 | P7 | Descontinuar a demonstração offline | só 30 dias depois do deploy, com autorização (D2) |
 | P8 | ~~Como comparar o visual com o sistema antigo~~ — decidido em 27/11/2026 (D5): a demonstração pode ser aberta no navegador só para a comparação | — |
-| P9 | O limite de tamanho da cópia de segurança no sistema novo (D9: "Aumentar o limite", sem o valor). Até a decisão, o módulo Dados e backup para neste ponto. A referência recusa a cópia aberta com mais de 50 MB ("O arquivo passa do tamanho máximo de uma cópia de segurança (50 MB)."); o limite do arquivo do envelope segue a conta de `09` §3.9 | antes do módulo Dados e backup |
+| P9 | O limite de tamanho da cópia de segurança no sistema novo (D10: "Aumentar o limite", sem o valor). Até a decisão, o módulo Dados e backup para neste ponto. A referência recusa a cópia aberta com mais de 50 MB ("O arquivo passa do tamanho máximo de uma cópia de segurança (50 MB)."); o limite do arquivo do envelope segue a conta de `09` §3.9 | antes do módulo Dados e backup |
 | P10 | A função "Escolher se o cartão entra no banco na hora ou fica a receber" (`financeiro.baixa_cartao`) continua na lista de funções da referência nova, mas a escolha saiu: a baixa do cartão é sempre automática (`09` §3.7). Fica na lista, como na referência, ou sai? Até a decisão, fica | antes do módulo Financeiro |
 | P11 | Pontos fracos menores que os testes de 02/12 acharam, iguais na demonstração congelada e no HTML novo: a validade 01/01/1900 aceita na compra; o caractere invisível no nome escapando do aviso de "produto parecido"; o caractere que inverte o texto (U+202E) aceito nos nomes; a cópia com senha curta ou diferente sem dizer por quê; "Joana foi cadastrado." no masculino. Até a decisão, a reconstrução repete a referência | quando o Luan puder |

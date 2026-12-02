@@ -20,9 +20,9 @@ Leia, nesta ordem, inteiros:
 3. `CLAUDE.md` (raiz): tem precedência sobre o prompt mestre.
 4. `docs/migracao/07-STATUS-MODULOS.md`: o andamento e as decisões tomadas.
 5. Este documento.
-6. `docs/migracao/06-RISCOS-E-DECISOES.md`: as decisões D1 a D9 (do dono), T1 a T31 (técnicas), as divergências entre
+6. `docs/migracao/06-RISCOS-E-DECISOES.md`: as decisões D1 a D10 (do dono), T1 a T31 (técnicas), as divergências entre
    as fontes antigas e as pendências do dono. **Não decida de novo o que já está decidido.**
-7. `docs/migracao/09-REFERENCIA-NOVA.md`: as mudanças do HTML novo do Luan (02/12/2026, decisão D6), módulo por
+7. `docs/migracao/09-REFERENCIA-NOVA.md`: as mudanças do HTML novo do Luan (02/12/2026, decisão D7), módulo por
    módulo. Nas partes que ele cobre, vale sobre o `00` a `05`.
 
 Depois, para cada módulo, as seções dele no `01` (telas), `02` (funcionalidades), `03` (regras e mensagens exatas),
@@ -50,12 +50,12 @@ As fontes do comportamento antigo, da mais forte para a mais fraca (decisão 2.3
 As telas (o HTML e o comportamento visual) estão em `legacy/web/src/painel/**/*.tsx`, e o CSS em
 `legacy/web/src/estilos.css`, já copiado para `backend/src/main/resources/static/css/app.css`.
 
-**Desde 02/12/2026, há uma referência nova** (decisão D6): o HTML que o Luan mandou,
+**Desde 02/12/2026, há uma referência nova** (decisão D7): o HTML que o Luan mandou,
 `docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`.
 - Ele é a demonstração congelada com mudanças: foto, observação e ficha do produto, "Ver mais", lotes que bloqueiam a
   venda, a chave do pedido, CPF que não vai para a tela, a cópia com senha, a taxa do cartão absorvida pela loja, o
   Suporte com conteúdo e a loja à noite na entrada.
-- O `09-REFERENCIA-NOVA.md` descreve cada mudança, com a mensagem exata, e as exceções decididas pelo Luan (D7 a D9).
+- O `09-REFERENCIA-NOVA.md` descreve cada mudança, com a mensagem exata, e as exceções decididas pelo Luan (D8 a D10).
 - Nas partes que o `09` cobre, a referência é esse HTML; no resto, os dois HTML são iguais.
 
 Quando as fontes divergirem: o `03-REGRAS-DE-NEGOCIO.md` aprovado já decidiu a maioria dos casos. O que ele não
@@ -75,14 +75,20 @@ decidir vai para a seção 3 do `06`, com arquivo e linha das duas fontes. Se a 
 | Meu usuário | [#10](https://github.com/LuanMori/SAASLUANMORI/pull/10) | 16 | `V3__meu_usuario.sql` (foto), perfil, entradas e saídas, trocar a senha |
 | Usuários | [#11](https://github.com/LuanMori/SAASLUANMORI/pull/11) | 70 | a equipe, "O que cada papel pode fazer", o histórico e as cinco janelas |
 | Passagem para o Codex | [#12](https://github.com/LuanMori/SAASLUANMORI/pull/12) | — | este documento, o `AGENTS.md` e a ferramenta da comparação |
-| Referência nova | o PR da branch `migration/referencia-nova` | — | o `09`, o HTML novo e as peças dele em `docs/migracao/referencia/`, as decisões D6 a D9 e T30 e T31 |
+| Referência nova | [#13](https://github.com/LuanMori/SAASLUANMORI/pull/13) e o PR dos ajustes (`migration/referencia-nova-ajustes`) | — | o `09`, o HTML novo e as peças dele em `docs/migracao/referencia/`, as decisões D7 a D10 e T30 e T31 |
 
 São 175 testes, todos verdes, contra um PostgreSQL de verdade. Cada módulo foi comparado lado a lado com a
 demonstração e ficou igual. As diferenças que sobraram estão explicadas: frações de pixel (T27), a faixa amarela da
 demonstração, horários e valores sorteados.
 
-A branch `migration/modulo-produtos-estoque` já existe no GitHub, sem nenhum commit além do `teste-local-windows`.
-Comece por ela.
+A branch `migration/modulo-produtos-estoque` já existe no GitHub. Em 02/12/2026, ela já tinha o começo de Produtos e
+estoque (a V4, as entidades, os serviços e os testes), feito antes da referência nova. Antes de continuar, traga o
+`teste-local-windows` para ela (`git merge origin/teste-local-windows`):
+- o `06` vai conflitar na tabela das decisões do dono: fique com a sua D6 e com as D7 a D10 do `teste-local-windows`,
+  nessa ordem;
+- o `07` também pode conflitar.
+
+Depois, confira o módulo contra o `09` §3.3 e §3.4.
 
 ---
 
@@ -92,7 +98,7 @@ Na ordem, um módulo por vez, cada um com branch, pull request e merge próprios
 
 | # | Módulo | Branch | Observação |
 |---|---|---|---|
-| 0 | Retrabalho da referência nova: a entrada à noite e o cartão do Suporte (`09` §5) | `migration/retrabalho-referencia-nova` | pequeno; vem antes de Produtos e estoque |
+| 0 | Retrabalho da referência nova: a entrada à noite e o cartão do Suporte (`09` §5) | `migration/retrabalho-referencia-nova` | pequeno e independente de Produtos e estoque: se Produtos já estiver em andamento, faça o 0 logo depois |
 | 1 | Produtos e estoque | `migration/modulo-produtos-estoque` | já criada; inclui a foto, a observação, a ficha, o "Ver mais" e o vendável (`09` §3.3) |
 | 2 | Clientes (cadastro, busca, conta, fiado e LGPD) | `migration/modulo-clientes` | |
 | 3 | Frente de caixa (venda, desconto e autorização, cancelamento, devolução, carrinho) | `migration/modulo-frente-de-caixa` | o maior; mexe em estoque, cliente e (depois) caixa e financeiro |
@@ -365,7 +371,7 @@ DEMO_HTML=docs/migracao/referencia/sistema-padrao-loja-sem-lua.html node backend
 ```
 
 Sem `DEMO_HTML`, a ferramenta abre a demonstração congelada. Com o HTML novo, que é o certo desde 02/12/2026
-(`09` §0), a descrição do Vendedor e a coluna dele em "O que cada papel pode fazer" ficam diferentes por causa da D7. A
+(`09` §0), a descrição do Vendedor e a coluna dele em "O que cada papel pode fazer" ficam diferentes por causa da D8. A
 ferramenta foi testada assim, com o HTML novo, na aba Usuários e na janela "Novo usuário": a única diferença foi a
 descrição do Vendedor.
 
@@ -447,7 +453,7 @@ Pare, faça o commit WIP com push e escreva ao Luan quando:
 
 - a especificação não disser como algo funciona e as fontes antigas não decidirem (ou decidirem diferente uma da
   outra, sem o `03` ter fixado);
-- precisar de algo que vai contra uma decisão já tomada (D1 a D9, T1 a T31);
+- precisar de algo que vai contra uma decisão já tomada (D1 a D10, T1 a T31);
 - chegar a uma pendência ainda aberta que trava o módulo: a P9 (o limite da cópia) trava o módulo Dados e backup. A P10
   e a P11 não travam: até o Luan decidir, repita a referência;
 - precisar de uma biblioteca fora do `pom.xml` atual. As duas de fora da lista 2.8 (Bouncy Castle e ICU4J) foram
@@ -493,7 +499,7 @@ Lembrete: pendências da Visão geral "A DEFINIR" — sugestão para esta aba: <
 - [ ] Todas as telas, janelas, botões, mensagens e atalhos do módulo no `01` e no `02` existem e funcionam como no
       antigo.
 - [ ] Todas as regras do `03` do módulo têm código e teste, com a mensagem exata.
-- [ ] Todas as mudanças do `09` do módulo também (com as exceções D7 a D9), e a comparação foi feita com o HTML novo.
+- [ ] Todas as mudanças do `09` do módulo também (com as exceções D8 a D10), e a comparação foi feita com o HTML novo.
 - [ ] As tabelas novas têm `tenant_id`, RLS ligado e forçado, a policy `<tabela>_tenant_isolation` e os `GRANT`
       mínimos; o teste de isolamento por SQL direto passa; o `psql` confirma.
 - [ ] Permissões conferidas por papel e pelo Personalizado (`05`).

@@ -1,6 +1,6 @@
 # 09 — A referência nova: o HTML do Luan de 02/12/2026
 
-> Decisão do Luan em 02/12/2026 (D6 do `06`): **as mudanças do HTML que ele enviou entram na reconstrução.** Este
+> Decisão do Luan em 02/12/2026 (D7 do `06`): **as mudanças do HTML que ele enviou entram na reconstrução.** Este
 > documento diz exatamente o que mudou, módulo por módulo, com as mensagens, os limites e o visual, e o que **não** entra
 > (o que só existe porque a demonstração não tem servidor).
 >
@@ -39,10 +39,10 @@ demonstração congelada. Nada nele é alterado, e ele nunca é regerado.
 
 | # | Decisão | Efeito |
 |---|---|---|
-| D6 | **Todas as mudanças do HTML novo entram na reconstrução**, menos as decididas abaixo | este documento |
-| D7 | **O Vendedor continua cadastrando produto novo**, como na demonstração congelada | o HTML novo tirou `produtos.cadastrar` do Vendedor (declaração `se`); **isso não entra**. O botão "+ Cadastrar produto" continua para todos, como nos dois HTML, e funciona para o Vendedor. `backend/.../domain/Permissoes.java` fica como está. Na comparação com o HTML novo, a descrição do Vendedor ("… abrir e fechar o caixa, cadastrar e consultar clientes e cadastrar produto novo.") e a coluna dele em "O que cada papel pode fazer" ficam diferentes por causa desta decisão; nesses dois pontos, vale a demonstração congelada |
-| D8 | **O logo da loja é conferido como a foto do produto** | o arquivo que não abre como imagem é recusado com **"Não foi possível abrir o logo. Escolha uma imagem PNG, JPEG ou WebP válida."** O texto é o da foto do produto com "o logo" no lugar de "a foto". Nos dois HTML, o logo aceitava um texto renomeado para `.png` e ficava quebrado na barra e na entrada (§4) |
-| D9 | **A cópia de segurança aceita mais que 50 MB** no sistema novo | o valor ainda não foi decidido: pendência **P9** do `06`. Até o Luan decidir, o módulo Dados e backup para neste ponto (regra 1.8) |
+| D7 | **Todas as mudanças do HTML novo entram na reconstrução**, menos as decididas abaixo | este documento |
+| D8 | **O Vendedor continua cadastrando produto novo**, como na demonstração congelada | o HTML novo tirou `produtos.cadastrar` do Vendedor (declaração `se`); **isso não entra**. Para o Vendedor, o botão "+ Cadastrar produto" aparece e funciona, como na demonstração congelada. `backend/.../domain/Permissoes.java` fica como está. Esta decisão não diz quem mais vê o botão sem ter a função (por exemplo, o Personalizado sem ela): essa pergunta continua aberta. Na comparação com o HTML novo, a descrição do Vendedor ("… abrir e fechar o caixa, cadastrar e consultar clientes e cadastrar produto novo.") e a coluna dele em "O que cada papel pode fazer" ficam diferentes por causa desta decisão; nesses dois pontos, vale a demonstração congelada |
+| D9 | **O logo da loja é conferido como a foto do produto** | o arquivo que não abre como imagem é recusado com **"Não foi possível abrir o logo. Escolha uma imagem PNG, JPEG ou WebP válida."** O texto é o da foto do produto com "o logo" no lugar de "a foto". Nos dois HTML, o logo aceitava um texto renomeado para `.png` e ficava quebrado na barra e na entrada (§4) |
+| D10 | **A cópia de segurança aceita mais que 50 MB** no sistema novo | o valor ainda não foi decidido: pendência **P9** do `06`. Até o Luan decidir, o módulo Dados e backup para neste ponto (regra 1.8) |
 
 ## 2. O que NÃO entra: só existe porque a demonstração não tem servidor
 
@@ -315,7 +315,7 @@ e exportar.
 - **Logo**
   - Enquanto a imagem é preparada, o botão de salvar diz "Preparando imagem…" e fica desligado (`wp`). A escolha do
     logo, o "Tirar o logo" e o salvar também ficam desligados.
-  - O logo é conferido como a foto do produto (D8, §1). A redução continua a mesma (`xp`: lado 256, até
+  - O logo é conferido como a foto do produto (D9, §1). A redução continua a mesma (`xp`: lado 256, até
     `logoMaxCaracteres`, "O logo é grande demais. Use uma imagem menor (até 200 KB).").
 - **O logo na entrada:** os dados públicos da loja, os que a entrada mostra, passam a levar o logo (`dy`, `uy`; §3.1).
 - **A cópia de segurança é criptografada com uma senha** (`gp`, `protegerCopia`, `derivarChaveCopia`, `envelopeDaCopia`,
@@ -340,7 +340,7 @@ e exportar.
     - A chave é PBKDF2-HMAC-SHA256 com **600.000 iterações**, sobre a senha em UTF-8 **sem** normalizar.
     - Senha com menos de 12 caracteres: "Escolha uma senha de pelo menos 12 caracteres para a cópia.".
     - A cópia aberta com mais de 50 MB: "O arquivo passa do tamanho máximo de uma cópia de segurança (50 MB)." Esse
-      limite vai mudar (D9/P9).
+      limite vai mudar (D10/P9).
   - **Restaurar** (`_p`; só o Adm. Sup, em "Importar e exportar"):
     - **O arquivo:**
       - o tamanho máximo é o do envelope, `4 × ⌈(limite + 16) / 3⌉ + 1024` bytes;
@@ -422,9 +422,9 @@ Os testes simularam o uso com os 4 papéis e tentaram quebrar o sistema: 35 rote
 |---|---|---|
 | Os dados ficam presos à pasta do arquivo | armazenamento da demonstração | não se aplica (servidor) |
 | Com o IndexedDB bloqueado, nem a entrada funciona | armazenamento da demonstração | não se aplica |
-| A cópia é recusada acima de 50 MB, sem aviso antes | Dados e backup | D9: limite maior; valor na P9 |
-| O logo aceita um arquivo que não é imagem | Dados e backup (já era assim na demonstração congelada) | D8: confere como a foto |
-| O botão "+ Cadastrar produto" aparece para o Vendedor, que não pode cadastrar | Produtos e estoque (o HTML novo tirou a função do Vendedor) | D7: o Vendedor pode, como antes |
+| A cópia é recusada acima de 50 MB, sem aviso antes | Dados e backup | D10: limite maior; valor na P9 |
+| O logo aceita um arquivo que não é imagem | Dados e backup (já era assim na demonstração congelada) | D9: confere como a foto |
+| O botão "+ Cadastrar produto" aparece para o Vendedor, que não pode cadastrar | Produtos e estoque (o HTML novo tirou a função do Vendedor) | D8: o Vendedor pode, como antes (quem mais vê o botão sem a função continua em aberto) |
 | A compra aceita validade 01/01/1900 sem aviso | Compras | igual ao HTML novo até o Luan decidir (P11) |
 | Um caractere invisível no nome escapa do aviso de "produto parecido" | Produtos (já era assim) | igual (P11) |
 | O nome da loja ou do produto aceita o caractere que inverte o texto (U+202E) | texto (já era assim) | igual (P11) |
@@ -451,7 +451,7 @@ Os testes simularam o uso com os 4 papéis e tentaram quebrar o sistema: 35 rote
 |---|---|---|
 | Entrada (Fase 2) | a loja à noite no tema escuro, a troca da imagem com o tema e o CSS de §3.1 | antes de Produtos e estoque, num PR pequeno (`migration/retrabalho-referencia-nova`), junto com o Suporte |
 | Suporte (em branco) | o cartão de §3.2 (as ferramentas do Adm. Sup chegam com o módulo delas) | no mesmo PR |
-| Usuários, Meu usuário, Fornecedores | nada (D7 mantém as funções do Vendedor; as outras mudanças não tocam neles) | — |
+| Usuários, Meu usuário, Fornecedores | nada (D8 mantém as funções do Vendedor; as outras mudanças não tocam neles) | — |
 
 ## 6. A comparação lado a lado com o HTML novo
 
