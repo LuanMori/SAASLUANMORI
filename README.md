@@ -12,6 +12,8 @@
 | `legacy/` | o sistema antigo (React + NestJS + TypeScript), **somente leitura**: só para consulta durante a reconstrução. Ver `legacy/README.md`. |
 | `docs/migracao/` | o contrato da reconstrução (`PROMPT-MESTRE.md`), a especificação (00 a 06: telas, funcionalidades, regras, design, permissões, riscos e decisões) e o andamento (`07-STATUS-MODULOS.md`). |
 | `docs/` | os documentos do sistema antigo: segurança, deploy, backup, LGPD, decisões, pendências da Visão geral e o progresso por módulo (`docs/danipets/`). |
+| `AGENTS.md` | as regras do projeto para o Codex (as mesmas do `CLAUDE.md`); a ordem de serviço dele está em `docs/migracao/08-ORDEM-DE-SERVICO-CODEX.md`. |
+| `backend/ferramentas/` | a comparação lado a lado com a demonstração (Playwright), usada em cada módulo. |
 | `scripts/varrer-segredos.mjs` | a varredura de segredos que o CI roda. |
 
 ## Como compilar e testar
