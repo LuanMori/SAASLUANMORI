@@ -14,7 +14,8 @@ avisa o Luan.
   1. `docs/migracao/PROMPT-MESTRE.md`, o contrato da reconstrução;
   2. `CLAUDE.md`, que tem precedência sobre o prompt mestre;
   3. `docs/migracao/07-STATUS-MODULOS.md`, o andamento;
-  4. `docs/migracao/08-ORDEM-DE-SERVICO-CODEX.md`, a sua ordem de serviço.
+  4. `docs/migracao/08-ORDEM-DE-SERVICO-CODEX.md`, a sua ordem de serviço;
+  5. `docs/migracao/09-REFERENCIA-NOVA.md`, o que mudou com o HTML novo do Luan.
 - **Toda mudança vai para o git:**
   - `mvn -f backend/pom.xml verify` verde e `node scripts/varrer-segredos.mjs` limpo antes de qualquer commit;
   - commit e push numa branch `migration/*` que sai do `teste-local-windows`;
@@ -25,9 +26,13 @@ avisa o Luan.
   - Exceção autorizada pelo Luan (27/11/2026): ela pode ser aberta no navegador só para olhar e tirar fotos de tela ao
     lado do sistema novo (a comparação lado a lado de cada módulo). Nada nela é alterado, e o resto do `legacy/`
     continua sem ser executado.
+- **Referência nova (decisão do Luan em 02/12/2026):** o HTML que o Luan mandou,
+  `docs/migracao/referencia/sistema-padrao-loja-sem-lua.html`, vale para tudo o que
+  `docs/migracao/09-REFERENCIA-NOVA.md` cobre, menos as decisões D7 a D9 dele. Ele não se altera nem se regera, e pode
+  ser aberto no navegador do mesmo jeito, só para olhar e comparar.
 - **Cor principal:** verde `#0b7f55`. A barra lateral é cópia da do DaniPets V9.3.3.
-- **Abas que ainda não foram trabalhadas ficam em branco até chegar a vez delas.** Hoje é o caso da aba Suporte, e a
-  reconstrução a mantém igual, em branco (vale sobre a regra "nenhuma tela em branco" do prompt mestre).
+- **Abas que ainda não foram trabalhadas ficam em branco até chegar a vez delas.** A aba Suporte deixou de ser assim em
+  02/12/2026: como no HTML novo do Luan, ela mostra o texto e o e-mail do suporte (`09-REFERENCIA-NOVA.md` §3.2).
 - **Nada de** TODO, FIXME, stub, mock ou placeholder no código entregue. Nunca chute, nunca assuma, nunca invente: na
   dúvida, pare e pergunte ao Luan.
 - **Fase 6 (deploy) só com autorização explícita do Luan.**

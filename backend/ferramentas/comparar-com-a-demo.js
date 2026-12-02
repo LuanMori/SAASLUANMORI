@@ -1,6 +1,6 @@
 // backend/ferramentas/comparar-com-a-demo.js — comparação lado a lado de uma aba com a demonstração congelada (decisão D5).
 //
-// Uso: node backend/ferramentas/comparar-com-a-demo.js <roteiro.js> <pasta-das-fotos> <senha-da-ana-no-sistema-novo>
+// Uso: [DEMO_HTML=<outro html>] node backend/ferramentas/comparar-com-a-demo.js <roteiro.js> <pasta-das-fotos> <senha-da-ana-no-sistema-novo>
 //
 // A demonstração (legacy/demo/sistema-padrao-demo.html) só é ABERTA e FOTOGRAFADA: o arquivo não muda, e o que se grava
 // nela fica só na memória deste navegador de teste. Nada mais do legacy/ é executado.
@@ -30,7 +30,8 @@ if (!roteiroArq || !dir || !senhaAna) {
   process.exit(2);
 }
 const roteiro = require(path.resolve(roteiroArq));
-const DEMO = 'file://' + path.resolve(__dirname, '../../legacy/demo/sistema-padrao-demo.html');
+// DEMO_HTML: outro HTML de referência, como o docs/migracao/referencia/sistema-padrao-loja-sem-lua.html (09-REFERENCIA-NOVA.md)
+const DEMO = 'file://' + path.resolve(process.env.DEMO_HTML || path.resolve(__dirname, '../../legacy/demo/sistema-padrao-demo.html'));
 const NOVO = (process.env.NOVO_URL || 'http://localhost:8080') + '/entrar';
 
 async function entrar(p, url, usuario, senha) {

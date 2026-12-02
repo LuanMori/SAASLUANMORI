@@ -1,0 +1,1678 @@
+# Diferenças, declaração por declaração, entre legacy/demo/sistema-padrao-demo.html (demo) e docs/migracao/referencia/sistema-padrao-loja-sem-lua.html (enviado).
+# Gerado em 02/12/2026: o código de cada HTML foi lido pelo acorn 8.14.0 e reimpresso pelo astring 1.9.0 (sem a formatação e sem os comentários do minificado).
+# 1092 declarações na demo e 1118 no enviado: 1041 iguais, 49 mudaram (abaixo), 28 novas (declaracoes-novas.js) e 2 saíram (_r e j_, no fim).
+# Para achar uma declaração no HTML, busque pelo nome (ex.: "function wh("). A explicação de cada mudança está em ../09-REFERENCIA-NOVA.md.
+
+--- demo/$u.js
++++ enviado/$u.js
+@@ -1 +1 @@
+-var $u = 2e3;
++var $u = Number.MAX_SAFE_INTEGER;
+--- demo/Bp.js
++++ enviado/Bp.js
+@@ -99,9 +99,9 @@
+             recebiveis: e
+           }),
+           aoReceberFiado: e => void C(e),
+-          aoTaxas: () => u({
++          aoTaxas: (t.papel ?? t) === `dono` ? () => u({
+             tipo: `taxas`
+-          })
++          }) : void 0
+         }), o === `pagar` && (0, q.jsx)(Yp, {
+           api: e,
+           nomes: b,
+--- demo/Bs.js
++++ enviado/Bs.js
+@@ -17,6 +17,12 @@
+   let i = {}, a = {};
+   for (let e of Ts) {
+     let t = r.dados[e] ?? js(e);
++    if (e === "produtos" && Array.isArray(t) && t.some(produto => {
++      if (!V(produto)) return true;
++      const erros = [];
++      lerDetalhesDoProduto(produto, erros);
++      return erros.length > 0;
++    })) return Is(Es.alterada);
+     if (!(ws[e].tipo === `lista` ? Array.isArray(t) && t.every(V) : t === null || V(t)) || (i[e] = t, a[e] = As(e, t), (r.contagem[e] ?? 0) !== a[e])) return Is(Es.alterada);
+   }
+   return {
+--- demo/C_.js
++++ enviado/C_.js
+@@ -1,4 +1,5 @@
+ function C_() {
++  if (cacheDemo) return [...cacheDemo].reduce((total, [chave, valor]) => total + chave.length + valor.length, 0);
+   if (!p_) return [...m_].reduce((e, [t, n]) => e + t.length + n.length, 0);
+   try {
+     let e = 0;
+--- demo/E_.js
++++ enviado/E_.js
+@@ -1,5 +1,7 @@
+ function E_(e) {
+   if (h_?.has(e)) return h_.get(e);
++  if (escritasDemo?.has(e)) return escritasDemo.get(e);
++  if (cacheDemo) return cacheDemo.get(e) ?? null;
+   if (!p_) return m_.get(e) ?? null;
+   try {
+     return p_.getItem(e);
+--- demo/Eo.js
++++ enviado/Eo.js
+@@ -10,10 +10,7 @@
+   if (typeof t != `string` || !Co.includes(t)) return i(`Escolha a forma de pagamento.`, `forma`);
+   let a = t, o = a === `debito` || a === `credito` ? n.taxaPct[a] : 0, s = Math.round(o * 100);
+   if (!Number.isInteger(s) || s < 0 || s >= 1e4) return i(`A taxa da maquininha está inválida. Confira as taxas.`, `taxa`);
+-  let c = Math.round(e * 1e4 / (1e4 - s));
+-  if (c > 2147483647) return i(`O valor a cobrar passa do limite de um recebimento.`, `valorCentavos`);
+-  let l = gn(c, o);
+-  if (c - l !== e) return i(`Não foi possível calcular a taxa deste valor. Tente outro valor.`, `taxa`);
++  let c = e, l = gn(c, o);
+   let u = null;
+   if (a === `dinheiro`) {
+     let t = r ?? e;
+@@ -28,7 +25,7 @@
+       percentual: o,
+       brutoCentavos: c,
+       taxaCentavos: l,
+-      liquidoCentavos: e,
++      liquidoCentavos: c - l,
+       entregueCentavos: u,
+       trocoCentavos: u === null ? 0 : u - e
+     }
+--- demo/Fi.js
++++ enviado/Fi.js
+@@ -1 +1 @@
+-var Fi = [...Ni, `marca`, `pesoGramas`, `unidade`, `fornecedorId`];
++var Fi = [...Ni, "observacao", "foto", `marca`, `pesoGramas`, `unidade`, `fornecedorId`];
+--- demo/Hs.js
++++ enviado/Hs.js
+@@ -50,4 +50,8 @@
+   tipo: `texto`,
+   soConsulta: !0,
+   ajuda: `Ativo ou Inativo. Na importação, todo produto entra ativo.`
++}, {
++  titulo: "Observação",
++  tipo: "texto",
++  ajuda: "Opcional. Até 300 caracteres."
+ }];
+--- demo/Ji.js
++++ enviado/Ji.js
+@@ -8,7 +8,7 @@
+   };
+   let t = [];
+   Ki(e, Fi, t);
+-  let n = {};
++  let n = lerDetalhesDoProduto(e, t);
+   return (e.nome !== void 0 && (n.nome = zi(e.nome, t)), e.codigoBarras !== void 0 && (n.codigoBarras = Bi(e.codigoBarras, t)), e.precoCentavos !== void 0 && (n.precoCentavos = Vi(e.precoCentavos, t)), e.marca !== void 0 && (n.marca = Hi(e.marca, t)), e.pesoGramas !== void 0 && (n.pesoGramas = Ui(e.pesoGramas, t)), e.unidade !== void 0 && (n.unidade = Gi(e.unidade, t)), e.fornecedorId !== void 0 && (n.fornecedorId = Wi(e.fornecedorId, t)), !t.length && Object.keys(n).length === 0 && t.push({
+     campo: `_`,
+     mensagem: `Nada para alterar.`
+--- demo/M_.js
++++ enviado/M_.js
+@@ -1,12 +1,5 @@
+-function M_(e) {
+-  let t = async () => {
+-    try {
+-      return await e();
+-    } catch (e) {
+-      throw e instanceof u_ ? new K(507, `${e.message} Veja o aviso vermelho no alto da tela.`, [], `gravacao_recusada`) : e;
+-    }
+-  }, n = typeof navigator < `u` ? navigator.locks : void 0;
+-  if (n?.request) return n.request(f_, t);
+-  let r = j_.then(t);
+-  return (j_ = r.catch(() => void 0), r);
++function M_(operacao) {
++  const turno = filaDemo.then(() => transacaoDemo(operacao));
++  filaDemo = turno.catch(() => {});
++  return turno;
+ }
+--- demo/Mi.js
++++ enviado/Mi.js
+@@ -4,6 +4,7 @@
+   codigoInternoMax: 18,
+   codigoInternoDigitos: 4,
+   marcaMax: 60,
++  observacaoMax: 300,
+   pesoMaxGramas: 1e6,
+   estoqueInicialMax: 9999999
+ };
+--- demo/Mm.js
++++ enviado/Mm.js
+@@ -1,9 +1,10 @@
+-function Mm({api: e, operador: t, loja: n, fuso: r, agora: i = () => new Date(), chaveCarrinho: a = null, aoSair: o, limiteDescontoPct: s, aoAbrirCaixa: c, avisoDaVirada: u = null, ajustes: d = null}) {
++function Mm({api: e, operador: t, loja: n, fuso: r, agora: i = () => new Date(), chaveCarrinho: a = null, aoSair: o, aoVerEstoque, limiteDescontoPct: s, aoAbrirCaixa: c, avisoDaVirada: u = null, ajustes: d = null}) {
+   let f = Gn(d, `fiado`), p = f ? pt : pt.filter(e => e !== `fiado`), {estado: m, recarregar: h} = Y(async () => {
+     let [t, n] = await Promise.all([e.listarProdutos(), e.listarEstoque()]);
+     return {
+       produtos: t,
+-      saldos: new Map(n.map(e => [e.produtoId, e.saldo]))
++      saldos: new Map(n.map(e => [e.produtoId, e.saldoVendavel ?? e.saldo])),
++      fisicos: new Map(n.map(e => [e.produtoId, e.saldo]))
+     };
+   }, [e], Om), {estado: g, recarregar: _} = Y(() => e.lerSituacaoDoCaixa(), [e], Om), {estado: v, recarregar: y} = Y(() => e.listarVales(), [e], Om), b = g.tipo === `pronto` ? g.dados : null, x = (0, l.useMemo)(() => m.tipo === `pronto` ? m.dados.produtos.filter(e => e.ativo) : [], [m]), S = (0, l.useMemo)(() => m.tipo === `pronto` ? m.dados.saldos : new Map(), [m]), C = (0, l.useMemo)(() => new Map(x.map(e => [e.id, e])), [x]), w = (0, l.useMemo)(() => a ? mm(a) : null, [a]), [T, E] = (0, l.useState)(w?.linhas ?? []), [D, O] = (0, l.useState)(w?.pagamento ?? Xp()), [k, ee] = (0, l.useState)(w?.cliente ?? null), [A, j] = (0, l.useState)(null), [te, M] = (0, l.useState)(null), [ne, re] = (0, l.useState)(!1), [N, P] = (0, l.useState)(null), [ie, F] = (0, l.useState)(``), ae = (0, l.useRef)(null), I = (0, l.useRef)(null), oe = (0, l.useRef)(null), se = (0, l.useRef)(null);
+   ((0, l.useEffect)(() => {
+@@ -25,7 +26,7 @@
+       return;
+     }
+     let r = sm(S, T, e.id);
+-    t > r ? B(`Estoque insuficiente para ${e.nome}. Disponível: ${U(Math.max(0, r), n)}.`) : (E(n => n.some(t => t.produtoId === e.id) ? n.map(n => n.produtoId === e.id ? {
++    t > r ? B(mensagemEstoque(e.nome, r, n, (m.dados?.fisicos.get(e.id) ?? 0) - ((S.get(e.id) ?? 0) - r))) : (E(n => n.some(t => t.produtoId === e.id) ? n.map(n => n.produtoId === e.id ? {
+       ...n,
+       quantidade: n.quantidade + t
+     } : n) : [...n, {
+@@ -83,7 +84,7 @@
+   }
+   function Te(e, t) {
+     let n = Ve(C.get(e)?.unidade), r = T.find(t => t.produtoId === e)?.quantidade ?? 0, i = S.get(e) ?? 0;
+-    t > r && t > i ? B(`Estoque insuficiente para ${C.get(e)?.nome ?? `o produto`}. Disponível: ${U(Math.max(0, i), n)}.`) : E(r => t <= 0 ? r.filter(t => t.produtoId !== e) : r.map(r => r.produtoId === e ? {
++    t > r && t > i ? B(mensagemEstoque(C.get(e)?.nome ?? `o produto`, i, n, m.dados?.fisicos.get(e))) : E(r => t <= 0 ? r.filter(t => t.produtoId !== e) : r.map(r => r.produtoId === e ? {
+       ...r,
+       quantidade: Math.min(He[n], t)
+     } : r));
+@@ -208,7 +209,21 @@
+       partes: n
+     };
+   });
++  const chaveTentativa = a && a + ":pedido-em-curso";
++  const pedidoEmCurso = (0, l.useRef)(null);
++  function guardarTentativa(pedido) {
++    pedidoEmCurso.current = pedido;
++    if (!chaveTentativa) return;
++    try {
++      if (pedido) sessionStorage.setItem(chaveTentativa, JSON.stringify(pedido)); else sessionStorage.removeItem(chaveTentativa);
++    } catch {}
++  }
++  (0, l.useEffect)(() => {
++    if (!T.length) guardarTentativa(null);
++  }, [T.length, a]);
++  const gravandoPedido = (0, l.useRef)(false);
+   async function Re(t) {
++    if (gravandoPedido.current) return;
+     if (um(D) && !k) return B(_t(`fiado`));
+     if (!(ne || T.length === 0)) {
+       if (b && b.estado !== `aberto`) return B(b.estado === `fechado` ? `O caixa de hoje já foi fechado. Para vender hoje, o Dono ou o Administrador pode desfazer o fechamento em Caixa do dia.` : `Abra o caixa de hoje (Caixa do dia) antes de vender.`);
+@@ -218,12 +233,25 @@
+         return B(L.cashbackCentavos > 0 ? `Os pagamentos somam ${H(e)}, e falta pagar ${H(L.aPagarCentavos)} depois do cashback.` : `Os pagamentos somam ${H(e)}, e a venda é ${H(le.totalCentavos)}.`);
+       }
+       if (z && (L.recebidoCentavos === null || L.recebidoCentavos < L.dinheiroCentavos)) return (oe.current?.focus(), B(`Informe o valor recebido em dinheiro (igual ou maior que ${H(L.dinheiroCentavos)}).`));
++      gravandoPedido.current = true;
+       (re(!0), M(null));
+       try {
+-        let n = om(T, L, k, C), r = await e.criarVenda(t ? {
+-          ...n,
+-          liberacaoFiado: t
+-        } : n);
++        const corpo = om(T, L, k, C);
++        if (t) corpo.liberacaoFiado = t;
++        const assinatura = ks(corpo);
++        if (!pedidoEmCurso.current && chaveTentativa) {
++          try {
++            pedidoEmCurso.current = JSON.parse(sessionStorage.getItem(chaveTentativa));
++          } catch {}
++        }
++        if (pedidoEmCurso.current?.assinatura !== assinatura) guardarTentativa({
++          assinatura,
++          chave: Rv()
++        });
++        let r = await e.criarVenda({
++          ...corpo,
++          chavePedido: pedidoEmCurso.current.chave
++        });
+         (E([]), j(null), ee(null), O(e => Xp(jm(e.dividido ? e.partes[0]?.forma ?? e.forma : e.forma))), M({
+           tipo: `ok`,
+           texto: `Venda ${Ct(r.numero)} finalizada: ${r.pagamentos.length ? `${H(r.totalCentavos)} em ${Tt(r.pagamentos)}` : `brinde, sem pagamento`}.${r.trocoCentavos > 0 ? ` Troco: ${H(r.trocoCentavos)}.` : ``}${r.cliente ? ` Cliente: ${r.cliente.nome}.` : ``}${r.cliente && (r.cashbackGeradoCentavos ?? 0) > 0 ? ` ${$i(r.cliente.nome)} ganhou ${H(r.cashbackGeradoCentavos)} de cashback.` : ``}`
+@@ -240,6 +268,7 @@
+         }
+         (B(e instanceof K ? e.message : `Não foi possível registrar a venda. Tente de novo.`), h(), e instanceof K && e.codigo === `caixa` && _());
+       } finally {
++        gravandoPedido.current = false;
+         re(!1);
+       }
+     }
+@@ -849,6 +878,11 @@
+           className: te.tipo === `erro` ? `alerta alerta-erro pdv-aviso` : `alerta pdv-aviso pdv-aviso-ok`,
+           role: te.tipo === `erro` ? `alert` : `status`,
+           children: te.texto
++        }), aoVerEstoque && te?.texto.includes("lote vencido") && (0, q.jsx)(`button`, {
++          type: `button`,
++          className: `botao`,
++          onClick: aoVerEstoque,
++          children: `Ir para Produtos e estoque`
+         }), (0, q.jsx)(`button`, {
+           type: `button`,
+           className: `pdv-finalizar`,
+--- demo/P_.js
++++ enviado/P_.js
+@@ -3,7 +3,7 @@
+   let n = new Set(), r = null, i = i => {
+     (i.key === null || i.key.startsWith(`saas-demo:`) && i.key !== d_) && (n.add(i.key ?? `*`), r ||= setTimeout(() => {
+       let t = [...n];
+-      (n = new Set(), r = null, e(t));
++      (n = new Set(), r = null, lerBancoDemo().then(() => e(t)).catch(() => {}));
+     }, t));
+   };
+   return (window.addEventListener(`storage`, i), () => {
+--- demo/Pi.js
++++ enviado/Pi.js
+@@ -1 +1 @@
+-var Pi = [...Ni, `marca`, `pesoGramas`, `unidade`, `estoqueInicial`, `custoInicialCentavos`, `fornecedorId`];
++var Pi = [...Ni, "observacao", "foto", `marca`, `pesoGramas`, `unidade`, `estoqueInicial`, `custoInicialCentavos`, `fornecedorId`];
+--- demo/Pt.js
++++ enviado/Pt.js
+@@ -1 +1 @@
+-var Pt = new Set([`itens`, `pagamentos`, `recebidoDinheiroCentavos`, `clienteId`, `liberacaoFiado`]);
++var Pt = new Set(["chavePedido", `itens`, `pagamentos`, `recebidoDinheiroCentavos`, `clienteId`, `liberacaoFiado`]);
+--- demo/Qe.js
++++ enviado/Qe.js
+@@ -1,4 +1,4 @@
+-function Qe(e, t) {
++function Qe(e, t, fisico) {
+   let n = new Map();
+   e.forEach(e => {
+     let t = n.get(e.produtoId);
+@@ -13,7 +13,7 @@
+     let n = t.get(e) ?? 0;
+     a > n && r.push({
+       campo: `itens`,
+-      mensagem: `Estoque insuficiente para ${i}. Dispon\xEDvel: ${U(Math.max(0, n), o)}.`
++      mensagem: mensagemEstoque(i, n, o, fisico?.get(e))
+     });
+   }
+   return r.length ? {
+--- demo/Qg.js
++++ enviado/Qg.js
+@@ -63,6 +63,7 @@
+           agora: o,
+           chaveCarrinho: u,
+           aoSair: () => g(`visao-geral`),
++          aoVerEstoque: oe(`produtos-e-estoque`) ? () => g(`produtos-e-estoque`) : void 0,
+           aoAbrirCaixa: oe(`caixa-do-dia`) ? () => g(`caixa-do-dia`) : void 0,
+           avisoDaVirada: w,
+           ajustes: j
+@@ -181,6 +182,7 @@
+             api: n,
+             papel: P,
+             fuso: a,
++            aoVerLotes: oe(`compras`) ? () => L(`compras`) : void 0,
+             intervaloMs: s
+           }), de(`relatorios`) && (0, q.jsx)(ig, {
+             api: n,
+@@ -234,6 +236,16 @@
+             },
+             fuso: a,
+             aoMudarRegras: T
++          }), de("suporte") && q.jsx(TelaSuporteDemo, {
++            api: n,
++            operador: P,
++            fuso: a,
++            agora: o,
++            aoMudar: () => {
++              T();
++              k();
++              M();
++            }
+           }), de(`meu-usuario`) && (0, q.jsx)(uh, {
+             api: n,
+             pessoa: {
+--- demo/Su.js
++++ enviado/Su.js
+@@ -221,7 +221,7 @@
+           clienteId: e,
+           contato: `cobranca`
+         }),
+-        aoTaxas: L(t, `financeiro`) ? () => S({
++        aoTaxas: t.papel === `dono` ? () => S({
+           tipo: `taxas`
+         }) : void 0,
+         aoReceber: async t => {
+--- demo/Vc.js
++++ enviado/Vc.js
+@@ -17,7 +17,7 @@
+     mensagem: `Escolha a importância: informação ou atenção.`
+   });
+   let a = null;
+-  return (e.ate !== void 0 && e.ate !== null && e.ate !== `` && (typeof e.ate != `string` || !(/^\d{4}-\d{2}-\d{2}$/).test(e.ate) || Number.isNaN(Date.parse(`${e.ate}T12:00:00Z`)) ? n.push({
++  return (e.ate !== void 0 && e.ate !== null && e.ate !== `` && (typeof e.ate != `string` || !(/^\d{4}-\d{2}-\d{2}$/).test(e.ate) || !$n(e.ate) ? n.push({
+     campo: `ate`,
+     mensagem: `O último dia do aviso é uma data (dia, mês e ano).`
+   }) : e.ate < t.hoje ? n.push({
+--- demo/Yf.js
++++ enviado/Yf.js
+@@ -7,6 +7,7 @@
+       Nome: e.nome,
+       "Código de barras": Jf(e.codigoBarras),
+       Marca: Jf(e.marca),
++      Observação: Jf(e.observacao),
+       Unidade: t,
+       "Peso da embalagem (kg)": e.pesoGramas ? e.pesoGramas / 1e3 : null,
+       "Preço de venda": e.precoCentavos,
+--- demo/_p.js
++++ enviado/_p.js
+@@ -1,15 +1,54 @@
+ function _p({api: e, fuso: t, baixar: n, aoMudar: r}) {
+   let [i, a] = (0, l.useState)(null), [o, s] = (0, l.useState)(!1), [c, u] = (0, l.useState)(null), [d, f] = (0, l.useState)(null);
++  const [pendente, definirPendente] = l.useState(null);
++  const [senha, definirSenha] = l.useState("");
++  const [senhaAntes, definirSenhaAntes] = l.useState("");
++  const [confirmarAntes, definirConfirmarAntes] = l.useState("");
++  async function conferirProtegida() {
++    if (!pendente || !senha || c) return;
++    u("conferindo");
++    f(null);
++    try {
++      const texto = await abrirCopiaProtegida(pendente.envelope, senha);
++      const previa = await e.conferirCopiaDaLoja(texto);
++      a({
++        nome: pendente.nome,
++        texto,
++        previa,
++        protegida: true
++      });
++      definirPendente(null);
++    } catch (erro) {
++      f({
++        tipo: "erro",
++        texto: np(erro)
++      });
++    } finally {
++      u(null);
++    }
++  }
+   async function p(t) {
+     let n = t.target.files?.[0];
+     if ((t.target.value = ``, n)) {
+-      if ((a(null), s(!1), f(null), n.size > 52428800)) f({
++      definirPendente(null);
++      definirSenha("");
++      definirSenhaAntes("");
++      definirConfirmarAntes("");
++      if ((a(null), s(!1), f(null), n.size > limiteEnvelopeBytes)) f({
+         tipo: `erro`,
+         texto: Es.grande
+       }); else {
+         u(`conferindo`);
+         try {
+           let t = await ap(n);
++          const envelope = envelopeDaCopia(t);
++          if (envelope) {
++            definirPendente({
++              nome: n.name,
++              envelope
++            });
++            return;
++          }
+           a({
+             nome: n.name,
+             texto: t,
+@@ -31,8 +70,11 @@
+       (u(`restaurando`), f(null));
+       try {
+         let o = await e.gerarCopiaDaLoja(), c = `copia-antes-de-restaurar-${$f(o.loja.nome)}-${ep(new Date(o.geradaEm), t)}.json`;
+-        n(c, ip(o), rp);
++        n(c, await protegerCopia(o, i.protegida ? senha : senhaAntes), rp);
+         let l = await e.restaurarCopiaDaLoja(i.texto);
++        definirSenha("");
++        definirSenhaAntes("");
++        definirConfirmarAntes("");
+         (a(null), s(!1), f({
+           tipo: `ok`,
+           texto: `Cópia de ${Sl(l.geradaEm, t)} restaurada (${J(l.registros, `registro`, `registros`)}). Os dados de antes foram baixados no arquivo ${c}.`
+@@ -69,6 +111,15 @@
+           disabled: c !== null
+         })]
+       })
++    }), pendente && q.jsxs("div", {
++      className: "campo",
++      children: [campoSenhaCopia("Senha para abrir a cópia", senha, definirSenha, !!c), q.jsx("button", {
++        type: "button",
++        className: "botao",
++        disabled: !!c || !senha,
++        onClick: conferirProtegida,
++        children: "Conferir cópia"
++      })]
+     }), h && i && (0, q.jsxs)(`div`, {
+       className: `db-previa`,
+       role: `group`,
+@@ -90,6 +141,9 @@
+       }), (0, q.jsxs)(`p`, {
+         className: `alerta alerta-aviso`,
+         children: [`Os dados atuais da loja serão trocados pelos desta cópia. O que foi feito depois de `, Sl(h.geradaEm, t), ` às `, xl(h.geradaEm, t), ` sai do sistema (fica só no histórico e na cópia que o sistema baixa antes de trocar).`]
++      }), !i.protegida && campoSenhaCopia("Senha da cópia dos dados atuais (mínimo de 12 caracteres)", senhaAntes, definirSenhaAntes, !!c, true), !i.protegida && campoSenhaCopia("Confirmar senha da cópia dos dados atuais", confirmarAntes, definirConfirmarAntes, !!c, true), i.protegida && q.jsx("p", {
++        className: "suave",
++        children: "A cópia dos dados atuais será protegida com a mesma senha do arquivo selecionado."
+       }), (0, q.jsxs)(`label`, {
+         className: `db-confirmar`,
+         children: [(0, q.jsx)(`input`, {
+@@ -103,14 +157,20 @@
+         children: [(0, q.jsx)(`button`, {
+           type: `button`,
+           className: `botao`,
+-          onClick: () => (a(null), s(!1)),
++          onClick: () => {
++            a(null);
++            s(false);
++            definirSenha("");
++            definirSenhaAntes("");
++            definirConfirmarAntes("");
++          },
+           disabled: c !== null,
+           children: `Cancelar`
+         }), (0, q.jsx)(`button`, {
+           type: `button`,
+           className: `botao botao-perigo`,
+           onClick: () => void m(),
+-          disabled: !o || c !== null,
++          disabled: !o || c !== null || !i.protegida && (senhaAntes.length < 12 || senhaAntes !== confirmarAntes),
+           children: c === `restaurando` ? `Restaurando…` : `Restaurar esta cópia`
+         })]
+       })]
+--- demo/bd.js
++++ enviado/bd.js
+@@ -31,6 +31,6 @@
+       titulo: `Limite do fiado`,
+       tipo: `dinheiro`
+     }],
+-    linhas: e.map(e => [e.cliente.nome, e.cliente.telefone ? ra(e.cliente.telefone) : null, e.cliente.cpf ? ia(e.cliente.cpf) : null, e.cliente.ativo ? `Ativo` : `Inativo`, e.compras, e.totalCentavos, e.compras ? Math.round(e.totalCentavos / e.compras) : null, e.ultimaCompra, e.fiado?.devendoCentavos || null, e.fiado?.vencidoCentavos || null, (e.cliente.limiteFiadoCentavos ?? e.fiado?.limiteCentavos) ?? null])
++    linhas: e.map(e => [e.cliente.nome, e.cliente.telefone ? ra(e.cliente.telefone) : null, e.cliente.cpfMascarado ?? (e.cliente.cpf ? ia(e.cliente.cpf) : null), e.cliente.ativo ? `Ativo` : `Inativo`, e.compras, e.totalCentavos, e.compras ? Math.round(e.totalCentavos / e.compras) : null, e.ultimaCompra, e.fiado?.devendoCentavos || null, e.fiado?.vencidoCentavos || null, (e.cliente.limiteFiadoCentavos ?? e.fiado?.limiteCentavos) ?? null])
+   };
+ }
+--- demo/bh.js
++++ enviado/bh.js
+@@ -1,5 +1,35 @@
+ function bh({api: e, produto: t, unidades: n, podeCusto: r, fornecedores: i = null, aoSalvar: a, aoFechar: o, confirmar: s = e => window.confirm(e)}) {
++  const [observacao, setObservacao] = l.useState(t?.observacao ?? "");
++  const [foto, setFoto] = l.useState(t?.foto ?? null);
++  const [lendoFoto, setLendoFoto] = l.useState(false);
++  const [erroFoto, setErroFoto] = l.useState(null);
+   let c = t !== null, [u, d] = (0, l.useState)(t?.nome ?? ``), [f, p] = (0, l.useState)(t?.codigoBarras ?? ``), [m, h] = (0, l.useState)(t?.marca ?? ``), [g, _] = (0, l.useState)(t?.pesoGramas ? Ge(t.pesoGramas, `kg`) : ``), [v, y] = (0, l.useState)((t?.unidade ?? n[0]) ?? `un`), [b, x] = (0, l.useState)(yh(t?.precoCentavos)), [S, C] = (0, l.useState)(``), [w, T] = (0, l.useState)(``), [E, D] = (0, l.useState)(t?.fornecedorId ?? ``), [O, k] = (0, l.useState)([]), [ee, A] = (0, l.useState)(!1), j = e => O.find(t => t.campo === e)?.mensagem, te = c && t.unidade && !n.includes(t.unidade) ? [...n, t.unidade] : n, M = c && t.temHistorico === !0;
++  async function escolherFoto(evento) {
++    const arquivo = evento.target.files?.[0];
++    evento.target.value = "";
++    if (!arquivo) return;
++    setLendoFoto(true);
++    setErroFoto(null);
++    try {
++      const dados = await Uu(arquivo, {
++        lado: 384,
++        maxCaracteres: Ks.maxCaracteres,
++        grande: "A foto continua muito grande após a redução. Escolha uma imagem menor."
++      });
++      const imagem = new Image();
++      imagem.src = dados;
++      try {
++        await imagem.decode();
++      } catch {
++        throw Error("Não foi possível abrir a foto. Escolha uma imagem PNG, JPEG ou WebP válida.");
++      }
++      setFoto(dados);
++    } catch (erro) {
++      setErroFoto(Wu(erro));
++    } finally {
++      setLendoFoto(false);
++    }
++  }
+   function ne() {
+     let e = Le(b), n = g.trim() === `` ? null : Ke(g, `kg`), a = [];
+     if ((e === null && a.push({
+@@ -12,6 +42,8 @@
+       if (a.length) return (k(a), null);
+       let r = {
+         nome: u,
++        observacao: observacao.trim() || null,
++        foto,
+         codigoBarras: f.trim() || null,
+         precoCentavos: e,
+         marca: m.trim() || null,
+@@ -20,6 +52,8 @@
+         fornecedorId: i ? E || null : t.fornecedorId ?? null
+       }, o = {
+         nome: t.nome,
++        observacao: t.observacao ?? null,
++        foto: t.foto ?? null,
+         codigoBarras: t.codigoBarras,
+         precoCentavos: t.precoCentavos,
+         marca: t.marca ?? null,
+@@ -45,6 +79,8 @@
+       mensagem: `Informe um custo válido (ex.: 8,50).`
+     }), a.length)) return (k(a), null);
+     let l = qi({
++      observacao,
++      foto,
+       nome: u,
+       codigoBarras: f.trim() || null,
+       precoCentavos: e,
+@@ -62,7 +98,9 @@
+     } : (k(l.erros), null);
+   }
+   async function re(n) {
+-    (n.preventDefault(), k([]));
++    n.preventDefault();
++    if (lendoFoto || ee) return;
++    k([]);
+     let r = ne();
+     if (!r || (`mudanca` in r) && t?.temHistorico && (r.mudanca.nome !== void 0 || r.mudanca.codigoBarras !== void 0) && !s(`"${t.nome}" já tem vendas ou movimentos de estoque. Mudar o nome ou o código de barras muda este mesmo produto daqui para frente (o saldo continua o mesmo). Se é outro produto, cancele e use "Cadastrar produto". Continuar?`)) return;
+     A(!0);
+@@ -93,7 +131,7 @@
+       A(!1);
+     }
+   }
+-  let N = O.find(e => ![`nome`, `codigoBarras`, `precoCentavos`, `marca`, `pesoGramas`, `unidade`, `estoqueInicial`, `custoInicialCentavos`, `fornecedorId`].includes(e.campo)), P = i && t?.fornecedorId && !i.some(e => e.id === t.fornecedorId) ? [...i, {
++  let N = O.find(e => !["observacao", "foto", `nome`, `codigoBarras`, `precoCentavos`, `marca`, `pesoGramas`, `unidade`, `estoqueInicial`, `custoInicialCentavos`, `fornecedorId`].includes(e.campo)), P = i && t?.fornecedorId && !i.some(e => e.id === t.fornecedorId) ? [...i, {
+     id: t.fornecedorId,
+     nome: `Fornecedor desativado`
+   }] : i ?? [], ie = (e, t, n, r, i, a = {}) => (0, q.jsxs)(`div`, {
+@@ -203,6 +241,49 @@
+       }), !c && (0, q.jsx)(`p`, {
+         className: `modal-dica`,
+         children: `Depois do cadastro, o estoque muda só por entrada, ajuste, venda e devolução.`
++      }), ie("prod-observacao", "Observação (opcional)", "observacao", observacao, setObservacao, {
++        maxLength: Mi.observacaoMax,
++        placeholder: "Ex.: Remédio para pulgas, caixa laranja"
++      }), q.jsxs("div", {
++        className: "campo",
++        children: [q.jsx("label", {
++          htmlFor: "prod-foto",
++          children: "Foto do produto (opcional)"
++        }), q.jsx("input", {
++          id: "prod-foto",
++          type: "file",
++          accept: Bu.join(","),
++          onChange: escolherFoto,
++          disabled: ee || lendoFoto,
++          "aria-describedby": "prod-foto-dica"
++        }), q.jsx("small", {
++          id: "prod-foto-dica",
++          className: "modal-dica",
++          children: "PNG, JPEG ou WebP de até 5 MB."
++        }), lendoFoto && q.jsx("small", {
++          role: "status",
++          children: "Preparando a foto…"
++        }), foto && q.jsxs("div", {
++          className: "foto-produto-edicao",
++          children: [q.jsx("img", {
++            className: "foto-produto-mini",
++            src: foto,
++            alt: "Prévia da foto do produto"
++          }), q.jsx("button", {
++            type: "button",
++            className: "botao",
++            disabled: ee || lendoFoto,
++            onClick: () => {
++              setFoto(null);
++              setErroFoto(null);
++            },
++            children: "Remover foto"
++          })]
++        }), (erroFoto || j("foto")) && q.jsx("span", {
++          className: "campo-erro",
++          role: "alert",
++          children: erroFoto || j("foto")
++        })]
+       }), N && (0, q.jsx)(`p`, {
+         className: `alerta alerta-erro`,
+         role: `alert`,
+@@ -212,7 +293,7 @@
+         children: [(0, q.jsx)(`button`, {
+           type: `submit`,
+           className: `botao botao-primario`,
+-          disabled: ee,
++          disabled: ee || lendoFoto,
+           children: ee ? `Salvando…` : c ? `Salvar alterações` : `Cadastrar produto`
+         }), (0, q.jsx)(`button`, {
+           type: `button`,
+--- demo/dy.js
++++ enviado/dy.js
+@@ -23,7 +23,8 @@
+     api: a,
+     loja: {
+       nome: e.nome,
+-      descricao: e.descricao
++      descricao: e.descricao,
++      logo: e.logo
+     },
+     pessoa: {
+       id: t.id,
+--- demo/fy.js
++++ enviado/fy.js
+@@ -53,7 +53,10 @@
+         type: `button`,
+         className: `demo-faixa-botao`,
+         onClick: () => {
+-          window.confirm(`Apagar todos os dados da demonstração (produtos, vendas, estoque, clientes, financeiro e usuários) da Loja A e da Loja B? Os usuários voltam a ser Ana, Caio, Bruno e Carla, com a senha demo1234.`) && (Iv(), ev());
++          window.confirm(`Apagar todos os dados da demonstração (produtos, vendas, estoque, clientes, financeiro e usuários) da Loja A e da Loja B? Os usuários voltam a ser Ana, Caio, Bruno e Carla, com a senha demo1234.`) && N_(() => {
++            Iv();
++            ev();
++          }).then(() => location.reload()).catch(erro => window.alert(erro.message));
+         },
+         children: `Apagar os dados da demonstração`
+       })]
+--- demo/gp.js
++++ enviado/gp.js
+@@ -1,10 +1,14 @@
+ function gp({api: e, papel: t, fuso: n, baixar: r}) {
+   let [i, a] = (0, l.useState)(!1), [o, s] = (0, l.useState)(null), c = Os(t);
++  const [senha, definirSenha] = l.useState("");
++  const [confirmacao, confirmarSenha] = l.useState("");
+   async function u() {
+     (a(!0), s(null));
+     try {
+       let t = await e.gerarCopiaDaLoja(), i = `copia-de-seguranca-${$f(t.loja.nome)}-${ep(new Date(t.geradaEm), n)}.json`;
+-      r(i, ip(t), rp);
++      r(i, await protegerCopia(t, senha), rp);
++      definirSenha("");
++      confirmarSenha("");
+       let a = Object.values(t.contagem).reduce((e, t) => e + t, 0);
+       s({
+         tipo: `ok`,
+@@ -27,14 +31,14 @@
+       children: `Cópia de segurança`
+     }), (0, q.jsx)(`p`, {
+       className: `suave db-sub`,
+-      children: `Um arquivo com todos os dados da loja: cadastros, vendas, estoque, caixa, financeiro, fidelidade, vales-troca e o histórico. Guarde em lugar seguro: ele tem os dados pessoais dos clientes, como o CPF (LGPD).`
+-    }), (0, q.jsx)(`div`, {
++      children: `Um arquivo com todos os dados da loja: cadastros, vendas, estoque, caixa, financeiro, fidelidade, vales-troca e o histórico. A cópia é criptografada. Guarde a senha separadamente para poder restaurá-la.`
++    }), c && campoSenhaCopia("Senha da cópia (mínimo de 12 caracteres)", senha, definirSenha, i, true), c && campoSenhaCopia("Confirmar senha da cópia", confirmacao, confirmarSenha, i, true), (0, q.jsx)(`div`, {
+       className: `db-exportar`,
+       children: (0, q.jsx)(`button`, {
+         type: `button`,
+         className: `botao botao-primario`,
+         onClick: () => void u(),
+-        disabled: !c || i,
++        disabled: !c || i || senha.length < 12 || confirmacao !== senha,
+         children: i ? `Gerando a cópia…` : `Baixar a cópia de segurança`
+       })
+     }), !c && (0, q.jsx)(`p`, {
+--- demo/instrucao#1:ExpressionStatement.js
++++ enviado/instrucao#1:ExpressionStatement.js
+@@ -1,3 +1 @@
+-(document.title = `${d.nome} — demonstração`, S(), navigator.storage?.persist?.().catch(() => !1), (0, u.createRoot)(document.getElementById(`raiz`)).render((0, q.jsx)(l.StrictMode, {
+-  children: (0, q.jsx)(uy, {})
+-})));
++await lerBancoDemo().catch(() => {});
+--- demo/k_.js
++++ enviado/k_.js
+@@ -1,5 +1,9 @@
+ function k_(e) {
+   if (e.size === 0) return;
++  if (escritasDemo) {
++    for (const [chave, valor] of e) escritasDemo.set(chave, valor);
++    return;
++  }
+   if (!p_) {
+     for (let [t, n] of e) m_.set(t, n);
+     return;
+--- demo/lu.js
++++ enviado/lu.js
+@@ -4,7 +4,7 @@
+     let e = Eo(E, p, C.tipo === `pronto` ? C.dados : uu, p === `dinheiro` ? D : void 0);
+     e.ok ? O = e.valor : k = e.erros[0].mensagem;
+   }
+-  let ee = Do(c, E ?? 0), A = C.tipo !== `pronto` || mn(C.dados);
++  let ee = Do(c, E ?? 0);
+   async function j(t) {
+     if ((t.preventDefault(), O && !x.current)) {
+       (x.current = !0, b(!0), v(null), S.current ??= cu());
+@@ -100,7 +100,7 @@
+         children: C.tipo === `carregando` ? `Consultando a taxa da maquininha…` : C.mensagem
+       }), (0, q.jsx)(`p`, {
+         className: `modal-dica`,
+-        children: su(p, A, a)
++        children: su(p, a)
+       }), (0, q.jsx)(au, {
+         texto: _ ?? k
+       }), (0, q.jsxs)(`div`, {
+--- demo/lv.js
++++ enviado/lv.js
+@@ -8,5 +8,5 @@
+     detalhes: i,
+     criadoEm: a.toISOString()
+   };
+-  Q(R_.auditoria, e, [...o, s].slice(-2e3));
++  Q(R_.auditoria, e, [...o, s]);
+ }
+--- demo/mp.js
++++ enviado/mp.js
+@@ -4,7 +4,7 @@
+     return Yf(t, r, i);
+   }
+   if (t === `clientes`) {
+-    let [t, r] = await Promise.all([e.listarClientes(``), e.lerConfiguracao()]);
++    let [t, r] = await Promise.all([e.clientesParaPlanilha ? e.clientesParaPlanilha() : e.listarClientes(``), e.lerConfiguracao()]);
+     return Xf(t, r.regras.clientes.campoExtra, L(n, `clientes.cpf`));
+   }
+   return Zf(await e.listarFornecedores());
+--- demo/nh.js
++++ enviado/nh.js
+@@ -1,4 +1,5 @@
+ function nh({loja: e, acoes: t, children: n}) {
++  const {tema} = C();
+   return (0, q.jsxs)(`div`, {
+     className: `entrada`,
+     children: [(0, q.jsx)(`div`, {
+@@ -44,7 +45,7 @@
+           className: `entrada-vitrine-ilustracao`,
+           "aria-hidden": `true`,
+           children: (0, q.jsx)(`img`, {
+-            src: th,
++            src: tema === "escuro" ? imagemDaLojaANoite : th,
+             alt: ``,
+             width: 552,
+             height: 350
+@@ -59,7 +60,11 @@
+       }), e && (0, q.jsxs)(`p`, {
+         className: `entrada-loja-selo`,
+         "aria-label": `Loja: ${e.nome}`,
+-        children: [(0, q.jsx)(rh, {}), (0, q.jsx)(`span`, {
++        children: [e.logo ? q.jsx("img", {
++          className: "entrada-logo-da-loja",
++          src: e.logo,
++          alt: ""
++        }) : q.jsx(rh, {}), q.jsx("span", {
+           children: e.nome
+         })]
+       }), n]
+--- demo/ny.js
++++ enviado/ny.js
+@@ -1,5 +1,6 @@
+ function ny({lojaId: e, operador: t = null, bloqueio: n = null, fuso: r = xt, agora: i = () => new Date(), exemplos: a = !0, atrasoMs: o = 120, aoSessaoEncerrada: s}) {
+   let c = async (t = o) => {
++    await lerBancoDemo();
+     if ((await Lv(t), n)) throw new K(403, n);
+     ty(e, a) || await M_(() => A_(() => {
+       ey(e, {
+@@ -11,7 +12,7 @@
+   }, l = e => N_(() => (le(), e())), u = () => {
+     if (!t) throw new K(401, `Faça login para continuar.`);
+     let n = hv(e, t.id);
+-    if (n && !n.ativo) {
++    if (!n || !n.ativo) {
+       let e = `Seu acesso a esta loja foi desativado. Fale com o Dono da loja.`;
+       throw (s?.(e), new K(401, e, [], `sessao_encerrada`));
+     }
+@@ -25,7 +26,7 @@
+     let t = u();
+     if (!L(t, e)) throw new K(403, fe(e));
+     return t;
+-  }, g = e => ({
++  }, exigirVenda = () => h("vender"), g = e => ({
+     id: e.id,
+     nome: e.nome
+   }), _ = e => {
+@@ -159,7 +160,7 @@
+       percentual: e.percentual,
+       brutoCentavos: e.brutoCentavos,
+       taxaCentavos: e.taxaCentavos,
+-      liquidoCentavos: e.principalCentavos,
++      liquidoCentavos: e.brutoCentavos - e.taxaCentavos,
+       entregueCentavos: e.entregueCentavos,
+       trocoCentavos: e.trocoCentavos
+     }
+@@ -353,6 +354,7 @@
+         codigoBarras: e.codigoBarras,
+         precoCentavos: e.precoCentavos,
+         marca: e.marca ?? null,
++        observacao: e.observacao ?? null,
+         pesoGramas: e.pesoGramas ?? null,
+         unidade: Ve(e.unidade),
+         fornecedorId: e.fornecedorId ?? null,
+@@ -461,6 +463,8 @@
+           codigoBarras: c.codigoBarras,
+           precoCentavos: c.precoCentavos,
+           marca: c.marca ?? null,
++          observacao: c.observacao ?? null,
++          foto: c.foto ?? null,
+           pesoGramas: c.pesoGramas ?? null,
+           unidade: l,
+           fornecedorId: c.fornecedorId ?? null,
+@@ -565,22 +569,77 @@
+     async listarVendas(e = {}) {
+       return (await c(), _(e), Yt(y(), e, r).sort((e, t) => t.criadaEm.localeCompare(e.criadaEm) || t.numero - e.numero));
+     },
+-    async buscarVenda(e) {
+-      (await c(), u());
+-      let t = y().find(t => t.numero === e);
+-      if (!t) throw new K(404, `Venda não encontrada.`);
+-      return t;
++    async buscarVenda(numero) {
++      await c();
++      const operador = u();
++      const venda = y().find(item => item.numero === numero);
++      if (!venda || !L(operador, "relatorios") && W(venda.criadaEm, r) !== I()) throw new K(404, "Venda não encontrada.");
++      return venda;
++    },
++    async buscarVendaParaDevolucao(numero) {
++      await c();
++      h("vender");
++      const venda = y().find(item => item.numero === numero);
++      if (!venda) throw new K(404, "Venda não encontrada.");
++      const pagamento = ({forma, valorCentavos}) => ({
++        forma,
++        valorCentavos
++      });
++      return {
++        id: venda.id,
++        numero: venda.numero,
++        criadaEm: venda.criadaEm,
++        status: venda.status,
++        caixaId: venda.caixaId,
++        cliente: venda.cliente && ({
++          id: venda.cliente.id,
++          nome: venda.cliente.nome
++        }),
++        vendedor: {
++          nome: venda.vendedor.nome
++        },
++        totalCentavos: venda.totalCentavos,
++        itens: venda.itens.map(({nome, quantidade, unidade, precoCentavos}) => ({
++          nome,
++          quantidade,
++          unidade,
++          precoCentavos
++        })),
++        pagamentos: venda.pagamentos.map(pagamento),
++        devolucoes: venda.devolucoes.map(parte => ({
++          itens: parte.itens.map(({linha, quantidade}) => ({
++            linha,
++            quantidade
++          })),
++          estornos: parte.estornos.map(pagamento)
++        }))
++      };
+     },
+     async criarVenda(t) {
+-      return (await c(o * 2), l(() => {
+-        let n = u(), a = ue(Ra(oe()), 409, `caixa`), o = Rt(t);
++      await c(o * 2);
++      const pedido = Rt(t);
++      const assinatura = pedido.ok && t?.chavePedido ? await yv(ks(pedido.valor)) : null;
++      return l(() => {
++        let n = exigirVenda();
++        const chave = t?.chavePedido;
++        if (chave !== undefined && (typeof chave !== "string" || !(/^[A-Za-z0-9_-]{8,96}$/).test(chave))) throw new K(400, "Identificador do pedido inválido.");
++        let o = pedido;
+         if (!o.ok) throw new K(400, `Dados da venda inválidos.`, o.erros);
++        if (chave) {
++          const anterior = y().find(venda => venda.chavePedido === chave && venda.vendedor.id === n.id);
++          if (anterior) {
++            if (anterior.assinaturaPedido !== assinatura) throw new K(409, "Este pedido já foi usado para outra venda.");
++            return anterior;
++          }
++        }
++        const a = ue(Ra(oe()), 409, "caixa");
+         o.valor.pagamentos.some(e => e.forma === `fiado`) && We(`fiado`);
+         let s = I(), c = pe(), l = o.valor.clienteId ? w().find(e => e.id === o.valor.clienteId) ?? null : null, d = l ? fs(B(), l, s, f().retorno) : null, p = new Map(v().map(e => [e.id, e])), h = zt(o.valor, p, {
+           operador: n,
+           autorizacoes: k(),
+           agora: i(),
+-          estoque: Xe(x()),
++          estoque: apurarLotes(re(), x(), s).vendavel,
++          estoqueFisico: Xe(x()),
+           clientes: new Map(w().map(e => [e.id, e])),
+           limiteDescontoPct: f().venda.descontoSemSenhaPct,
+           custos: gr(x()),
+@@ -622,6 +681,10 @@
+         (h.valor.autorizacoesUsadas.forEach(e => Uv.delete(e)), T && Uv.delete(T));
+         let ee = y(), A = {
+           id: Rv(),
++          ...chave ? {
++            chavePedido: chave,
++            assinaturaPedido: assinatura
++          } : {},
+           numero: ee.reduce((e, t) => Math.max(e, t.numero), 0) + 1,
+           criadaEm: i().toISOString(),
+           vendedor: g(n),
+@@ -655,13 +718,13 @@
+             por: A.vendedor
+           });
+         }
+-        let re = Gn(Ue(), `fidelidade`) ? as(A, j, f().cashback, {
++        let loteCashbackGerado = Gn(Ue(), `fidelidade`) ? as(A, j, f().cashback, {
+           dia: s,
+           em: A.criadaEm,
+           por: A.vendedor,
+           novoId: Rv
+         }) : null;
+-        (re && (te = [...te, re], A.cashbackGeradoCentavos = re.valorCentavos), h.valor.cupomUsado && (A.cupomId = h.valor.cupomUsado));
++        (loteCashbackGerado && (te = [...te, loteCashbackGerado], A.cashbackGeradoCentavos = loteCashbackGerado.valorCentavos), h.valor.cupomUsado && (A.cupomId = h.valor.cupomUsado));
+         let N = null;
+         if (A.pagamentos.some(e => e.forma === `vale`)) {
+           N = ve();
+@@ -682,7 +745,7 @@
+           fuso: r,
+           prazoFiadoDias: f().fiado.prazoDias
+         }), F = [], ae = ie.recebiveis.map(zv).map(e => {
+-          if (!mn(P) || !cn(e.forma)) return e;
++          if (!cn(e.forma)) return e;
+           let t = ue(zn(e, {
+             em: A.criadaEm,
+             por: A.vendedor
+@@ -702,7 +765,10 @@
+         }, {
+           pct: d.pct,
+           numero: A.numero
+-        })), S(et(A)), E([...ie.lancamentos, ...F]), Q($.recebiveis, e, [...D(), ...ae]), C && m(`venda.fiado_liberado`, null, {
++        })), S(et(A).map(movimento => ({
++          ...movimento,
++          diaPEPS: s
++        }))), E([...ie.lancamentos, ...F]), Q($.recebiveis, e, [...D(), ...ae]), C && m(`venda.fiado_liberado`, null, {
+           numero: A.numero,
+           valorCentavos: _,
+           autorizadoPor: C.por.id
+@@ -716,7 +782,7 @@
+           });
+         }
+         return A;
+-      }));
++      });
+     },
+     async listarAutorizadores() {
+       return (await c(), u(), gv(e));
+@@ -746,7 +812,7 @@
+     },
+     async cancelarVenda(e, t) {
+       return (await c(o * 2), l(() => {
+-        let n = u(), a = Wt(t);
++        let n = exigirVenda(), a = Wt(t);
+         if (!a.ok) throw new K(400, a.erros[0]?.mensagem ?? `Pedido inválido.`, a.erros);
+         let o = y(), s = ee(o, e), c = o[s], l = a.valor.autorizacao ? k().get(a.valor.autorizacao) ?? null : null, d = oe(), f = d.estado === `aberto` && d.caixa ? {
+           id: d.caixa.id
+@@ -786,7 +852,7 @@
+     },
+     async devolverItens(e, t) {
+       return (await c(o * 2), l(() => {
+-        let n = u(), a = Gt(t);
++        let n = exigirVenda(), a = Gt(t);
+         if (!a.ok) throw new K(400, a.erros[0]?.mensagem ?? `Pedido inválido.`, a.erros);
+         a.valor.modo === `vale` && We(`vales`);
+         let o = y(), s = ee(o, e), c = o[s], l = a.valor.autorizacao ? k().get(a.valor.autorizacao) ?? null : null;
+@@ -875,11 +941,13 @@
+     async listarEstoque() {
+       await c();
+       let e = u(), t = x(), n = Xe(t), r = C(), i = L(e, `compras`) ? gr(t) : null;
++      const {vendavel} = apurarLotes(re(), t, I());
+       return v().map(e => {
+         let t = n.get(e.id) ?? 0, a = r[e.id] ?? null, o = i?.get(e.id);
+         return {
+           produtoId: e.id,
+           saldo: t,
++          saldoVendavel: vendavel.get(e.id) ?? 0,
+           minimo: a,
+           situacao: Ze(t, a),
+           ...i ? {
+@@ -976,7 +1044,21 @@
+       });
+     },
+     async listarClientes(e = ``) {
+-      return (await c(), u(), ua(w(), e));
++      return (await c(), u(), ua(w(), e).map(clienteParaTela));
++    },
++    async clientesParaPlanilha() {
++      await c();
++      return l(() => {
++        const operador = h("dados");
++        h("clientes");
++        const clientes = ua(w(), "");
++        if (!L(operador, "clientes.cpf")) return clientes.map(clienteParaTela);
++        m("dados.planilha_exportada", null, {
++          assunto: "Clientes com CPF",
++          linhas: clientes.length
++        });
++        return clientes;
++      });
+     },
+     async cadastrarCliente(t) {
+       return (await c(o * 2), l(() => {
+@@ -1018,7 +1100,7 @@
+         }, {
+           de: 0,
+           para: f.limiteFiadoCentavos
+-        }), f);
++        }), clienteParaTela(f));
+       }));
+     },
+     async atualizarCliente(t, n) {
+@@ -1046,7 +1128,7 @@
+           }) : null,
+           atualizadoEm: _
+         }, x = [`nome`, `telefone`, `cpf`, `extra`, `nascimento`, `endereco`, `observacoes`, `whatsapp`].filter(e => (e in y) && (s[e] ?? null) !== (b[e] ?? null)), S = !!s.autorizaMensagens != !!b.autorizaMensagens, C = !!s.naoIncomodar != !!b.naoIncomodar;
+-        if (!x.length && p === f && !S && !C) return s;
++        if (!x.length && p === f && !S && !C) return clienteParaTela(s);
+         (a[o] = b, Q($.clientes, e, a));
+         let T = {
+           tipo: `cliente`,
+@@ -1061,7 +1143,7 @@
+           autorizou: !!b.autorizaMensagens
+         }), C && m(`cliente.nao_incomodar`, T, {
+           ativo: !!b.naoIncomodar
+-        }), b);
++        }), clienteParaTela(b));
+       }));
+     },
+     async definirClienteAtivo(t, n) {
+@@ -1073,7 +1155,7 @@
+           let e = la(r[a].cpf, r, t);
+           if (!e.ok) throw new K(409, e.erros[0].mensagem, e.erros);
+         }
+-        if (r[a].ativo === (n === !0)) return r[a];
++        if (r[a].ativo === (n === !0)) return clienteParaTela(r[a]);
+         let o = {
+           ...r[a],
+           ativo: n === !0,
+@@ -1082,7 +1164,7 @@
+         return (r[a] = o, Q($.clientes, e, r), m(o.ativo ? `cliente.reativado` : `cliente.desativado`, {
+           tipo: `cliente`,
+           id: t
+-        }), o);
++        }), clienteParaTela(o));
+       }));
+     },
+     async historicoDoCliente(e) {
+@@ -1091,7 +1173,7 @@
+       if (!t) throw new K(404, `Cliente não encontrado.`);
+       let n = y().filter(t => t.cliente?.id === e).sort((e, t) => t.criadaEm.localeCompare(e.criadaEm));
+       return {
+-        cliente: t,
++        cliente: clienteParaTela(t),
+         resumo: fa(n, e),
+         vendas: n,
+         fiadoEmAbertoCentavos: Tn(D(), e)
+@@ -1264,7 +1346,7 @@
+       let e = O();
+       return {
+         ...e,
+-        baixaAutomatica: mn(e)
++        baixaAutomatica: true
+       };
+     },
+     async receberFiadoDoCliente(t, n) {
+@@ -1303,7 +1385,7 @@
+         });
+         if (!b.ok) throw new K(b.erros[0].campo === `_` ? 409 : 400, b.erros[0].mensagem, b.erros);
+         let x = b.valor.cartao ? zv(b.valor.cartao) : null, S = b.valor.lancamento;
+-        if (x && mn(l)) {
++        if (x) {
+           let e = ue(zn(x, {
+             em: v,
+             por: y
+@@ -1315,6 +1397,7 @@
+         }
+         let C = {
+           chave: s ?? Rv(),
++          recebivelCartaoId: x?.id ?? null,
+           forma: u.forma,
+           principalCentavos: u.principalCentavos,
+           brutoCentavos: u.brutoCentavos,
+@@ -1602,7 +1685,7 @@
+         aReceber: Sn(Cn(D()), a),
+         fiado: Sn(wn(D()), _n(a, -1)),
+         aPagar: hr(N(), a),
+-        baixaAutomatica: mn(O())
++        baixaAutomatica: true
+       };
+     },
+     async listarLancamentos(e = {}) {
+@@ -1720,17 +1803,18 @@
+       let e = O();
+       return {
+         ...e,
+-        baixaAutomatica: mn(e)
++        baixaAutomatica: true
+       };
+     },
+     async salvarTaxasCartao(t) {
+       return (await c(o * 2), l(() => {
+-        let n = h(`financeiro`), r = O(), i = Rn(t && typeof t == `object` && !((`baixaAutomatica` in t)) ? {
++        let n = h(`financeiro`);
++        if (n.papel !== `dono`) throw new K(403, `Só o Dono pode alterar as taxas da maquininha.`);
++        let i = Rn(t && typeof t === `object` ? {
+           ...t,
+-          baixaAutomatica: mn(r)
++          baixaAutomatica: true
+         } : t);
+         if (!i.ok) throw new K(400, i.erros[0].mensagem, i.erros);
+-        if (i.valor.baixaAutomatica !== mn(r) && !L(n, `financeiro.baixa_cartao`)) throw new K(403, fe(`financeiro.baixa_cartao`));
+         return (O_($.taxas, {
+           ...D_($.taxas, {}),
+           [e]: i.valor
+@@ -2106,13 +2190,15 @@
+     async listarLotesVencendo() {
+       (await c(), h(`compras`));
+       let e = W(i(), r);
+-      return vr(re(), Xe(x()), e, _n(e, 30));
++      const compras = re();
++      return vr(compras, apurarLotes(compras, x(), e).saldoPorLote, e, _n(e, 30));
+     },
+     async darBaixaNoLote(t, n, r) {
+       return (await c(o * 2), l(() => {
+         let a = h(`compras`), o = re(), s = o.findIndex(e => e.id === t);
+         if (s < 0) throw new K(404, `Compra não encontrada.`);
+-        let c = o[s], l = c.itens[n], u = yr(c, n, {
++        let c = o[s], l = c.itens[n], saldoProduto = l ? j(l.produtoId).saldo : 0, disponivelNoLote = l ? apurarLotes(o, x(), I()).saldoPorLote.get(c.id + ":" + n)?.saldo ?? 0 : 0, u = yr(c, n, {
++          disponivelNoLote,
+           quantidade: r?.quantidade,
+           observacao: r?.observacao,
+           em: i().toISOString(),
+@@ -2461,7 +2547,7 @@
+             historico: r
+           }).length * 2,
+           totalBytes: o === null ? null : o * 2,
+-          limiteBytes: Cv
++          limiteBytes: null
+         },
+         caixa: {
+           hoje: oe().estado,
+--- demo/oy.js
++++ enviado/oy.js
+@@ -10,7 +10,14 @@
+         }), ` (`, t.mensagem.replace(/\.$/, ``), `). Desde as `, ay(t.desde), `, cada operação que não pôde ser gravada foi desfeita por inteiro: nada ficou pela metade. Libere espaço no navegador e repita a operação.`, r && ` Ainda não foi possível gravar.`]
+       }), (0, q.jsx)(`button`, {
+         type: `button`,
+-        onClick: () => i(!T_()),
++        onClick: async () => {
++          try {
++            await M_(() => O_("saas-demo:teste-gravacao", Date.now()));
++            i(false);
++          } catch {
++            i(true);
++          }
++        },
+         children: `Tentar gravar de novo`
+       })]
+     }), t.tipo === `so-memoria` && (0, q.jsx)(`div`, {
+--- demo/pu.js
++++ enviado/pu.js
+@@ -1,5 +1,5 @@
+-function pu({api: e, papel: t, aoConcluir: n, aoFechar: r}) {
+-  let {estado: i} = Y(() => e.lerTaxasCartao(), [e]), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)(null), [u, d] = (0, l.useState)(null), [f, p] = (0, l.useState)(null), [m, h] = (0, l.useState)(null), [g, _] = (0, l.useState)(null), [v, y] = (0, l.useState)(!1), b = gl(), x = L(t, `financeiro.baixa_cartao`), S = i.tipo === `pronto` ? i.dados : null;
++function pu({api: e, aoConcluir: n, aoFechar: r}) {
++  let {estado: i} = Y(() => e.lerTaxasCartao(), [e]), [a, o] = (0, l.useState)(null), [s, c] = (0, l.useState)(null), [g, _] = (0, l.useState)(null), [v, y] = (0, l.useState)(!1), S = i.tipo === `pronto` ? i.dados : null;
+   async function C(t) {
+     if ((t.preventDefault(), !S)) return;
+     _(null);
+@@ -8,11 +8,6 @@
+       credito: s ?? fu(S.taxaPct.credito)
+     };
+     for (let e of [`debito`, `credito`]) if (!du.test(r[e].trim())) return _(`${dt[e]}: informe um percentual de 0 a 99,99.`);
+-    let i = {
+-      debito: (f ?? String(S.dias.debito)).trim(),
+-      credito: (m ?? String(S.dias.credito)).trim()
+-    };
+-    for (let e of [`debito`, `credito`]) if (!(/^\d{1,3}$/).test(i[e]) || Number(i[e]) > 365) return _(`Prazo do ${e === `debito` ? `débito` : `crédito`}: informe de 0 a 365 dias.`);
+     y(!0);
+     try {
+       (await e.salvarTaxasCartao({
+@@ -20,14 +15,7 @@
+         taxaPct: {
+           debito: Number(r.debito.trim().replace(`,`, `.`)),
+           credito: Number(r.credito.trim().replace(`,`, `.`))
+-        },
+-        dias: {
+-          debito: Number(i.debito),
+-          credito: Number(i.credito)
+-        },
+-        ...x && u !== null ? {
+-          baixaAutomatica: u
+-        } : {}
++        }
+       }), n(`Taxas da maquininha atualizadas.`));
+     } catch (e) {
+       _(nu(e));
+@@ -35,7 +23,6 @@
+       y(!1);
+     }
+   }
+-  let w = u ?? (!S || mn(S));
+   return (0, q.jsx)(vl, {
+     titulo: `Taxas da maquininha`,
+     aoFechar: r,
+@@ -46,7 +33,7 @@
+       autoComplete: `off`,
+       children: [(0, q.jsx)(`p`, {
+         className: `modal-sub`,
+-        children: `Valem para as vendas no cartão e para o fiado pago no cartão (no fiado, a taxa é cobrada do cliente).`
++        children: `O líquido das vendas e dos recebimentos de fiado no cartão entra no banco na hora. A loja absorve a taxa.`
+       }), (0, q.jsxs)(`div`, {
+         className: `cli-form`,
+         children: [(0, q.jsxs)(`div`, {
+@@ -74,58 +61,6 @@
+             maxLength: 5
+           })]
+         })]
+-      }), (0, q.jsxs)(`fieldset`, {
+-        className: `tx-baixa`,
+-        disabled: !x,
+-        children: [(0, q.jsx)(`legend`, {
+-          children: `Baixa do cartão`
+-        }), (0, q.jsxs)(`label`, {
+-          children: [(0, q.jsx)(`input`, {
+-            type: `radio`,
+-            name: `tx-baixa`,
+-            checked: w,
+-            onChange: () => d(!0),
+-            disabled: !x
+-          }), ` Automática: entra`, ` `, sn(`banco`, b, `em`), ` na hora, já sem a taxa`]
+-        }), (0, q.jsxs)(`label`, {
+-          children: [(0, q.jsx)(`input`, {
+-            type: `radio`,
+-            name: `tx-baixa`,
+-            checked: !w,
+-            onChange: () => d(!1),
+-            disabled: !x
+-          }), ` Manual: fica a receber da operadora até confirmar o depósito (Financeiro → A receber)`]
+-        }), !x && (0, q.jsx)(`small`, {
+-          className: `suave`,
+-          children: `Só o Dono escolhe a baixa do cartão.`
+-        })]
+-      }), !w && (0, q.jsxs)(`div`, {
+-        className: `cli-form`,
+-        children: [(0, q.jsxs)(`div`, {
+-          className: `campo`,
+-          children: [(0, q.jsx)(`label`, {
+-            htmlFor: `tx-dias-debito`,
+-            children: `Débito cai em (dias)`
+-          }), (0, q.jsx)(`input`, {
+-            id: `tx-dias-debito`,
+-            value: f ?? String(S.dias.debito),
+-            onChange: e => p(e.target.value),
+-            inputMode: `numeric`,
+-            maxLength: 3
+-          })]
+-        }), (0, q.jsxs)(`div`, {
+-          className: `campo`,
+-          children: [(0, q.jsx)(`label`, {
+-            htmlFor: `tx-dias-credito`,
+-            children: `Crédito cai em (dias)`
+-          }), (0, q.jsx)(`input`, {
+-            id: `tx-dias-credito`,
+-            value: m ?? String(S.dias.credito),
+-            onChange: e => h(e.target.value),
+-            inputMode: `numeric`,
+-            maxLength: 3
+-          })]
+-        })]
+       }), (0, q.jsx)(au, {
+         texto: g
+       }), (0, q.jsx)(iu, {
+--- demo/pv.js
++++ enviado/pv.js
+@@ -1,4 +1,5 @@
+ async function pv(e, t, n) {
++  await X_(e);
+   let r = await Q_(), i = pe(av(r), n());
+   if (i.bloqueado) return {
+     ok: !1,
+--- demo/qi.js
++++ enviado/qi.js
+@@ -20,6 +20,7 @@
+       precoCentavos: o
+     }
+   };
++  const detalhes = lerDetalhesDoProduto(n, r);
+   let s = Hi(n.marca, r), c = Ui(n.pesoGramas, r), l = Gi(n.unidade, r), u = Wi(n.fornecedorId, r), d = 0, f = n.estoqueInicial;
+   f != null && (typeof f != `number` || !Number.isInteger(f) || f < 0 || f > Mi.estoqueInicialMax ? r.push({
+     campo: `estoqueInicial`,
+@@ -41,6 +42,7 @@
+       nome: i,
+       codigoBarras: a,
+       precoCentavos: o,
++      ...detalhes,
+       marca: s,
+       pesoGramas: c,
+       unidade: l,
+--- demo/se.js
++++ enviado/se.js
+@@ -2,5 +2,5 @@
+   super_admin: ne,
+   dono: new Set(M.filter(e => !N.has(e))),
+   administrador: new Set(M.filter(e => !re.has(e) && !N.has(e))),
+-  vendedor: new Set([`vender`, `caixa`, `clientes`, `produtos.cadastrar`])
++  vendedor: new Set([`vender`, `caixa`, `clientes`])
+ };
+--- demo/su.js
++++ enviado/su.js
+@@ -1,3 +1,3 @@
+-function su(e, t, n) {
+-  return e === `dinheiro` ? `Em dinheiro, entra no esperado do Caixa do dia só o valor da baixa (com o caixa de hoje aberto); o troco sai da gaveta.` : e === `pix` ? `Em Pix, o valor entra ${sn(`banco`, n, `em`)}.` : `No cartão, a taxa da maquininha é cobrada do cliente: a loja recebe o valor cheio. ${t ? `Baixa automática: entra ${sn(`banco`, n, `em`)} na hora.` : `Baixa manual: fica a receber da operadora até alguém confirmar o depósito.`}`;
++function su(e, n) {
++  return e === `dinheiro` ? `Em dinheiro, entra no esperado do Caixa do dia só o valor da baixa (com o caixa de hoje aberto); o troco sai da gaveta.` : e === `pix` ? `Em Pix, o valor entra ${sn(`banco`, n, `em`)}.` : `A loja absorve a taxa do cartão. O valor líquido entra ${sn(`banco`, n, `em`)} na hora.`;
+ }
+--- demo/uy.js
++++ enviado/uy.js
+@@ -32,7 +32,8 @@
+       loja: {
+         ...d,
+         nome: f?.nome ?? d.nome,
+-        descricao: f?.descricao ?? d.descricao
++        descricao: f?.descricao ?? d.descricao,
++        logo: f?.logo ?? null
+       },
+       usuario: n.usuario,
+       exemplos: o,
+@@ -46,7 +47,8 @@
+       })
+     }) : (0, q.jsx)($g, {
+       loja: d && f ? {
+-        nome: f.nome
++        nome: f.nome,
++        logo: f.logo
+       } : null,
+       aviso: i,
+       aoEntrar: async (t, n) => {
+--- demo/vm.js
++++ enviado/vm.js
+@@ -17,7 +17,7 @@
+       n({
+         id: t.id,
+         nome: t.nome,
+-        cpfMascarado: ia(t.cpf),
++        cpfMascarado: t.cpfMascarado ?? ia(t.cpf),
+         telefone: t.telefone,
+         fiadoEmAbertoCentavos: 0
+       });
+--- demo/vr.js
++++ enviado/vr.js
+@@ -1,16 +1,16 @@
+-function vr(e, t, n, r) {
+-  let i = new Map(), a = [];
+-  for (let o of e) o.itens.forEach((s, c) => {
+-    if (!rr(s) || !s.validade || s.validade > r || s.loteBaixado) return;
+-    i.has(s.produtoId) || i.set(s.produtoId, _r(e, s.produtoId, t.get(s.produtoId) ?? 0));
+-    let l = i.get(s.produtoId).get(`${o.id}:${c}`) ?? 0;
+-    l > 0 && a.push({
+-      compra: o,
+-      linha: c,
+-      item: s,
+-      restante: l,
+-      vencido: s.validade < n
+-    });
++function vr(compras, saldoPorLote, hoje, ate) {
++  const lotes = [];
++  for (const compra of compras) compra.itens.forEach((item, linha) => {
++    const restante = saldoPorLote.get(compra.id + ":" + linha)?.saldo ?? 0;
++    if (rr(item) && restante > 0 && item.validade && item.validade <= ate) {
++      lotes.push({
++        compra,
++        linha,
++        item,
++        restante,
++        vencido: item.validade < hoje
++      });
++    }
+   });
+-  return a.sort((e, t) => e.item.validade.localeCompare(t.item.validade));
++  return lotes.sort((a, b) => a.item.validade.localeCompare(b.item.validade));
+ }
+--- demo/vv.js
++++ enviado/vv.js
+@@ -1,5 +1,6 @@
+ function vv({lojaId: e, operadorId: t, agora: n = () => new Date(), atrasoMs: r = 120, nomeDoAlvo: i = () => null, nomesDasContas: a = () => null, ajustesDaLoja: o = () => null}) {
+   let s = async () => {
++    await lerBancoDemo();
+     if ((await V_(r), !t)) throw new K(401, `Faça login para continuar.`);
+     let n = await tv(e), i = $_(t) ? await Q_() : n.find(e => e.id === t);
+     if (!i?.ativo) throw new K(401, `Sua sessão terminou. Entre de novo.`);
+--- demo/wh.js
++++ enviado/wh.js
+@@ -1,4 +1,6 @@
+-function wh({api: e, papel: t, fuso: n, intervaloMs: r = 5e3, confirmar: i = e => window.confirm(e)}) {
++function wh({api: e, papel: t, fuso: n, aoVerLotes, intervaloMs: r = 5e3, confirmar: i = e => window.confirm(e)}) {
++  const limiteInicial = 5;
++  const [listaCompleta, mostrarListaCompleta] = l.useState(false);
+   let a = L(t, `produtos.alterar`), o = L(t, `estoque.lancar`), {estado: s, recarregar: c} = Y(async () => {
+     let [n, r, i, a, o] = await Promise.all([e.listarProdutos(), e.listarEstoque(), e.listarMovimentosEstoque(), e.lerConfiguracao().catch(() => null), L(t, `compras`) ? e.listarFornecedores().catch(() => []) : Promise.resolve(null)]);
+     return {
+@@ -13,7 +15,7 @@
+     saldo: 0,
+     minimo: null,
+     situacao: `zerado`
+-  }), S = Ch(g.trim()), C = (v?.produtos ?? []).filter(e => !S || [e.nome, e.marca ?? ``, e.codigoInterno, e.codigoBarras ?? ``].some(e => Ch(e).includes(S))).sort((e, t) => Number(t.ativo) - Number(e.ativo)), w = e => {
++  }), S = Ch(g.trim()), C = (v?.produtos ?? []).filter(e => !S || [e.nome, e.marca ?? ``, e.codigoInterno, e.codigoBarras ?? ``, e.observacao ?? ""].some(e => Ch(e).includes(S))).sort((e, t) => Number(t.ativo) - Number(e.ativo)), produtosVisiveis = listaCompleta ? C : C.slice(0, limiteInicial), w = e => {
+     (h(null), p(e), d(null), c());
+   }, T = e => {
+     (p(null), h(e instanceof K ? e.message : `Não foi possível concluir. Tente de novo.`));
+@@ -45,7 +47,12 @@
+         })]
+       }), v && (0, q.jsxs)(`div`, {
+         className: `pe-topo-acoes`,
+-        children: [L(t, `loja.configurar`) && (0, q.jsx)(`button`, {
++        children: [aoVerLotes && (0, q.jsx)(`button`, {
++          type: `button`,
++          className: `botao`,
++          onClick: aoVerLotes,
++          children: `Ver lotes e validades`
++        }), L(t, `loja.configurar`) && (0, q.jsx)(`button`, {
+           type: `button`,
+           className: `botao`,
+           onClick: () => d({
+@@ -87,12 +94,15 @@
+             type: `search`,
+             className: `pe-busca`,
+             value: g,
+-            onChange: e => _(e.target.value),
+-            placeholder: `Buscar nome, marca ou código`,
++            onChange: e => {
++              _(e.target.value);
++              mostrarListaCompleta(false);
++            },
++            placeholder: "Nome, marca, código ou observação",
+             "aria-label": `Buscar produto`
+           }), v && (0, q.jsx)(`span`, {
+             className: `suave`,
+-            children: J(v.produtos.length, `cadastrado`, `cadastrados`)
++            children: C.length > produtosVisiveis.length ? produtosVisiveis.length + " de " + C.length + " produtos" : J(C.length, "produto", "produtos")
+           })]
+         }), v ? v.produtos.length === 0 ? (0, q.jsx)(`p`, {
+           className: `vazio`,
+@@ -103,6 +113,7 @@
+         }) : (0, q.jsx)(`div`, {
+           className: `tabela-caixa`,
+           children: (0, q.jsxs)(`table`, {
++            id: "pe-tabela-produtos",
+             className: `tabela tabela-vendas pe-tabela`,
+             children: [(0, q.jsx)(`thead`, {
+               children: (0, q.jsxs)(`tr`, {
+@@ -115,7 +126,7 @@
+                   children: `Preço`
+                 }), (0, q.jsx)(`th`, {
+                   className: `numero`,
+-                  children: `Estoque`
++                  children: `Saldo físico / vendável`
+                 }), (0, q.jsx)(`th`, {
+                   className: `numero`,
+                   children: `Mínimo`
+@@ -124,7 +135,7 @@
+                 })]
+               })
+             }), (0, q.jsx)(`tbody`, {
+-              children: C.map(e => {
++              children: produtosVisiveis.map(e => {
+                 let t = x(e), n = Ve(e.unidade), r = e.fornecedorId ? v.fornecedores?.find(t => t.id === e.fornecedorId)?.nome : null, i = a && typeof t.custoMedioCentavos == `number` ? `custo médio ${H(t.custoMedioCentavos)}${n === `kg` ? `/kg` : ``}` : null, s = [e.marca, e.pesoGramas ? U(e.pesoGramas, `kg`) : null, r ? `fornecedor: ${r}` : null, i].filter(Boolean).join(` · `);
+                 return (0, q.jsxs)(`tr`, {
+                   className: e.ativo ? void 0 : `pe-inativo`,
+@@ -141,12 +152,24 @@
+                   }), (0, q.jsxs)(`td`, {
+                     "data-rotulo": `Produto`,
+                     className: `pe-nome`,
+-                    children: [e.nome, n === `kg` && (0, q.jsx)(`span`, {
++                    children: [q.jsx("button", {
++                      type: "button",
++                      className: "link pe-abrir-produto",
++                      "aria-label": "Visualizar " + e.nome,
++                      onClick: () => d({
++                        tipo: "ficha",
++                        produto: e
++                      }),
++                      children: e.nome
++                    }), n === `kg` && (0, q.jsx)(`span`, {
+                       className: `pe-tag`,
+                       children: `a granel (kg)`
+                     }), !e.ativo && (0, q.jsx)(`span`, {
+                       className: `tag-cancelada`,
+                       children: `inativo`
++                    }), e.observacao && q.jsx("small", {
++                      className: "suave pe-nota-produto",
++                      children: e.observacao
+                     }), s && (0, q.jsx)(`small`, {
+                       className: `suave pe-detalhe`,
+                       children: s
+@@ -170,6 +193,9 @@
+                       }),
+                       "aria-label": `Como o saldo de ${e.nome} é calculado`,
+                       children: U(t.saldo, n)
++                    }), (0, q.jsx)(`small`, {
++                      className: `suave`,
++                      children: ` / ${U(t.saldoVendavel ?? Math.max(0, t.saldo), n)}`
+                     }), t.situacao !== `ok` && (0, q.jsx)(`span`, {
+                       className: `pe-situacao pe-${t.situacao}`,
+                       children: Sh[t.situacao]
+@@ -245,6 +271,16 @@
+         }) : (0, q.jsx)(`p`, {
+           className: `vazio`,
+           children: `Carregando…`
++        }), C.length > limiteInicial && q.jsx("div", {
++          className: "pe-expandir-lista",
++          children: q.jsx("button", {
++            type: "button",
++            className: "botao",
++            "aria-expanded": listaCompleta,
++            "aria-controls": "pe-tabela-produtos",
++            onClick: () => mostrarListaCompleta(aberta => !aberta),
++            children: listaCompleta ? "Ver menos" : "Ver mais"
++          })
+         }), (0, q.jsxs)(`p`, {
+           className: `card-rodape`,
+           children: [`Saldo = estoque inicial + entradas − vendas + cancelamentos + devoluções que voltaram para a prateleira ± ajustes (clique no saldo para ver a conta).`, !a && ` Alterar, inativar, entrada, ajuste e estoque mínimo: Dono ou Administrador.`, a && ` Produto com vendas ou movimentos não é excluído: inative.`]
+@@ -325,6 +361,10 @@
+           })
+         })]
+       })]
++    }), u?.tipo === "ficha" && y.has(u.produto.id) && q.jsx(FichaDoProduto, {
++      produto: y.get(u.produto.id),
++      estoque: x(u.produto),
++      aoFechar: () => d(null)
+     }), u?.tipo === `produto` && v && (0, q.jsx)(bh, {
+       api: e,
+       produto: u.produto,
+--- demo/wm.js
++++ enviado/wm.js
+@@ -10,7 +10,7 @@
+   async function m(t) {
+     (d(null), p(!0));
+     try {
+-      let n = await e.buscarVenda(t);
++      let n = await (e.buscarVendaParaDevolucao ? e.buscarVendaParaDevolucao(t) : e.buscarVenda(t));
+       n.status === `cancelada` ? d(`Esta venda já foi cancelada.`) : r(n);
+     } catch (e) {
+       d(Sm(e, `Não foi possível buscar a venda.`));
+--- demo/wp.js
++++ enviado/wp.js
+@@ -1,4 +1,5 @@
+ function wp({api: e, dados: t, podeAlterar: n, aoSalvar: r}) {
++  const [preparandoLogo, definirPreparandoLogo] = l.useState(false);
+   let [i, a] = (0, l.useState)(t.nome), [o, s] = (0, l.useState)(t.descricao ?? ``), [c, u] = (0, l.useState)(t.logo), [d, f] = (0, l.useState)(null), [p, m] = (0, l.useState)(null), [h, g] = (0, l.useState)(!1);
+   bp(t, () => {
+     (a(t.nome), s(t.descricao ?? ``), u(t.logo));
+@@ -10,15 +11,20 @@
+     let t = e.target.files?.[0];
+     if ((e.target.value = ``, t)) {
+       (f(null), m(null));
++      definirPreparandoLogo(true);
+       try {
+         u(await xp(t));
+       } catch (e) {
+         f(vp(e));
++      } finally {
++        definirPreparandoLogo(false);
+       }
+     }
+   }
+   async function b(t) {
+-    (t.preventDefault(), f(null), m(null), g(!0));
++    t.preventDefault();
++    if (preparandoLogo || h) return;
++    (f(null), m(null), g(!0));
+     try {
+       (await e.salvarDadosDaLoja(_), m(`Dados da loja salvos.`), r());
+     } catch (e) {
+@@ -57,6 +63,7 @@
+             className: `botao db-arquivo`,
+             children: [c ? `Trocar o logo` : `Escolher o logo`, (0, q.jsx)(`input`, {
+               type: `file`,
++              disabled: preparandoLogo || h,
+               accept: Bu.join(`,`),
+               onChange: e => void y(e),
+               "aria-label": `Escolher a imagem do logo`
+@@ -64,6 +71,7 @@
+           }), c && (0, q.jsx)(`button`, {
+             type: `button`,
+             className: `link`,
++            disabled: preparandoLogo || h,
+             onClick: () => u(null),
+             children: `Tirar o logo`
+           }), (0, q.jsx)(`span`, {
+@@ -110,8 +118,8 @@
+         children: (0, q.jsx)(`button`, {
+           type: `submit`,
+           className: `botao botao-primario`,
+-          disabled: !v || h,
+-          children: h ? `Salvando…` : `Salvar os dados da loja`
++          disabled: !v || h || preparandoLogo,
++          children: preparandoLogo ? "Preparando imagem…" : h ? `Salvando…` : `Salvar os dados da loja`
+         })
+       })]
+     })]
+--- demo/xc.js
++++ enviado/xc.js
+@@ -23,9 +23,11 @@
+       let e = r.get(yc(T));
+       e ? E = e.id : u.push(i.has(yc(T)) ? `O fornecedor "${T}" est\xE1 desativado: o produto entra sem fornecedor.` : `O fornecedor "${T}" n\xE3o est\xE1 cadastrado: o produto entra sem fornecedor.`);
+     }
++    const observacao = ic(e("Observação"));
+     let D = null;
+     if (l.length === 0) {
+       let e = qi({
++        observacao,
+         nome: d,
+         codigoBarras: f,
+         precoCentavos: v.ok ? v.valor : null,
+--- demo/yr.js
++++ enviado/yr.js
+@@ -7,9 +7,9 @@
+     }]
+   }), i = e.itens[t];
+   if (!i || !rr(i)) return r(`Lote não encontrado.`);
+-  if (i.loteBaixado) return r(`Este lote já teve baixa.`);
+   let a = n.quantidade;
+   if (typeof a != `number` || !Number.isInteger(a) || a < 0) return r(`Quantidade inválida.`, `quantidade`);
++  if (a > n.disponivelNoLote) return r(`A quantidade ultrapassa o saldo deste lote (${U(n.disponivelNoLote, i.unidade)}).`, "quantidade");
+   if (a > n.saldoEstoque) return r(`O saldo de ${i.nome} \xE9 ${U(n.saldoEstoque, i.unidade)}: n\xE3o d\xE1 para baixar ${U(a, i.unidade)}.`, `quantidade`);
+   let o = er(n.observacao);
+   if (o.length > Zn.observacaoMax || B.test(o)) return r(`A observa\xE7\xE3o pode ter at\xE9 ${Zn.observacaoMax} caracteres.`, `observacao`);
+--- demo/zt.js
++++ enviado/zt.js
+@@ -95,7 +95,7 @@
+     erros: a
+   };
+   if (n.estoque) {
+-    let e = Qe(o, n.estoque);
++    let e = Qe(o, n.estoque, n.estoqueFisico);
+     if (!e.ok) return e;
+   }
+   let d = null;
+
+# ===== saíram =====
+
+# --- _r.js (só na demo)
+function _r(e, t, n) {
+  let r = Math.max(0, n), i = new Map(), a = e.flatMap(e => e.itens.map((t, n) => ({
+    c: e,
+    i: t,
+    linha: n
+  }))).filter(e => e.i.produtoId === t && rr(e.i)).sort((e, t) => `${t.c.data}T${t.c.criadaEm}`.localeCompare(`${e.c.data}T${e.c.criadaEm}`) || t.linha - e.linha);
+  for (let e of a) {
+    let t = Math.min(e.i.quantidade, r);
+    (i.set(`${e.c.id}:${e.linha}`, t), r -= t);
+  }
+  return i;
+}
+
+# --- j_.js (só na demo)
+var j_ = Promise.resolve();

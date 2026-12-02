@@ -10,7 +10,7 @@
 |---|---|
 | `backend/` | o sistema novo (Java 21, Spring Boot). É aqui que se escreve código. |
 | `legacy/` | o sistema antigo (React + NestJS + TypeScript), **somente leitura**: só para consulta durante a reconstrução. Ver `legacy/README.md`. |
-| `docs/migracao/` | o contrato da reconstrução (`PROMPT-MESTRE.md`), a especificação (00 a 06: telas, funcionalidades, regras, design, permissões, riscos e decisões) e o andamento (`07-STATUS-MODULOS.md`). |
+| `docs/migracao/` | o contrato da reconstrução (`PROMPT-MESTRE.md`), a especificação (00 a 06: telas, funcionalidades, regras, design, permissões, riscos e decisões), o andamento (`07-STATUS-MODULOS.md`), a ordem de serviço do Codex (`08`) e a referência nova do Luan (`09`, com o HTML e as peças dele em `referencia/`). |
 | `docs/` | os documentos do sistema antigo: segurança, deploy, backup, LGPD, decisões, pendências da Visão geral e o progresso por módulo (`docs/danipets/`). |
 | `AGENTS.md` | as regras do projeto para o Codex (as mesmas do `CLAUDE.md`); a ordem de serviço dele está em `docs/migracao/08-ORDEM-DE-SERVICO-CODEX.md`. |
 | `backend/ferramentas/` | a comparação lado a lado com a demonstração (Playwright), usada em cada módulo. |
