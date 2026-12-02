@@ -12,6 +12,16 @@ o template de cada módulo, a comparação com a demonstração e quando parar, 
 da raiz (as mesmas do `CLAUDE.md`). A ferramenta da comparação lado a lado ficou no repositório
 (`backend/ferramentas/comparar-com-a-demo.js`, com um roteiro de exemplo).
 
+## Produtos e estoque — ponto de decisão (02/12/2026)
+
+A implementação começou pela conferência do contrato no commit `3e1497b`. A regra de exclusão permite excluir um
+produto que só tenha o movimento inicial. O §7.2 do `03` manda apagar junto esse movimento e o mínimo. A demonstração
+faz isso em `legacy/web/src/demo/apiLocal.ts:1543-1547`. Já o §7.3 do `03` e o §5.2 da ordem de serviço exigem
+movimentos só de acréscimo. O caso muda o desenho da primeira migração de estoque. Aguardando o Luan decidir entre
+preservar o movimento no banco, com exclusão lógica do produto e liberação de seus códigos para o catálogo, ou permitir
+a remoção do movimento inicial exclusivamente como parte da exclusão de um produto sem outro histórico. Em ambos os
+casos, a exclusão deve sumir das telas e gerar `produto.excluido`. Nenhuma opção foi implementada.
+
 ## Última sessão
 
 Data: 2026-12-02 (passagem para o Codex; o último módulo pronto é de 2026-11-28)
