@@ -60,6 +60,26 @@ public final class DescricaoDoHistorico {
                     partes.add(d.get("permissoes") instanceof List<?> l ? "funções do Personalizado: " + l.size() : "funções do Personalizado");
                 }
             }
+            case "produto.criado" -> {
+                if (d.get("codigoInterno") instanceof String codigo) partes.add("código " + codigo);
+            }
+            case "produto.excluido" -> {
+                if (d.get("nome") instanceof String nome) partes.add(nome);
+                if (d.get("codigo") instanceof String codigo) partes.add("código " + codigo);
+            }
+            case "produto.alterado" -> partes.add(lista(d.get("campos"),
+                    Map.of("codigoBarras", "código de barras", "precoCentavos", "preço", "pesoGramas", "peso", "fornecedorId", "fornecedor")));
+            case "produto.preco_alterado" -> {
+                if (d.get("de") instanceof Number de && d.get("para") instanceof Number para)
+                    partes.add(MedidasProduto.dinheiro(de.longValue()) + " → " + MedidasProduto.dinheiro(para.longValue()));
+            }
+            case "loja.regras_alteradas" -> partes.add(lista(d.get("secoes"), Map.of("produtos", "unidades de venda", "estoque", "motivos de ajuste")));
+            case "estoque.entrada", "estoque.ajuste" -> {
+                if (d.get("quantidade") instanceof Number q) partes.add((q.longValue() > 0 ? "+" : "") + medida(q, d));
+                if (d.get("motivo") instanceof String motivo) partes.add(motivo);
+                if (d.get("observacao") instanceof String observacao) partes.add(observacao);
+            }
+            case "estoque.minimo" -> partes.add(d.get("minimo") instanceof Number q ? "mínimo " + medida(q, d) : "sem aviso de estoque baixo");
             case "sessao.saiu" -> partes.add("inatividade".equals(d.get("motivo")) ? "por falta de uso" : null);
             case "usuario.foto_alterada" -> partes.add(Boolean.TRUE.equals(d.get("tirou")) ? "tirou a foto" : null);
             case "fornecedor.alterado" -> partes.add(lista(d.get("campos"), NOME_CAMPO_FORNECEDOR));
@@ -71,6 +91,10 @@ public final class DescricaoDoHistorico {
             partes.add("autorizado por " + autorizou);
         }
         return String.join(" • ", partes.stream().filter(p -> p != null && !p.isEmpty()).toList());
+    }
+
+    private static String medida(Number q, Map<String, Object> d) {
+        return MedidasProduto.formatar(q.longValue(), "kg".equals(d.get("unidade")) ? "kg" : "un");
     }
 
     /** {@code papel(p)}: o nome do papel de loja, ou {@code null}. */

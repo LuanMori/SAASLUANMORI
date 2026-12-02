@@ -14,6 +14,7 @@ chegar a vez dela.
 | D3 | 26/11/2026 | **Seguir as fases sem parar entre elas**, menos a Fase 6 (deploy), que continua só com autorização expressa. As paradas por falta de informação, ambiguidade ou comportamento não documentado continuam valendo | mensagem do Luan: "pode seguir todas as fases"; regras 1.8 e Fase 6 do prompt mestre |
 | D4 | 26/11/2026 | **Ajustes do CLAUDE.md**: `mvn -f backend/pom.xml verify` antes de cada commit, branches `migration/*` com pull request para o `teste-local-windows`, demonstração congelada, aba Suporte em branco | `07-STATUS-MODULOS.md`, Decisões tomadas; o CLAUDE.md vale sobre o prompt mestre (regra 1.9) |
 | D5 | 27/11/2026 | **A demonstração pode ser aberta no navegador para a comparação visual**: só para olhar e tirar fotos de tela ao lado do sistema novo; nada nela é alterado, e o resto do `legacy/` continua sem ser executado | resposta do Luan à pendência P8 ("Pode abrir a demo"); registrado no CLAUDE.md |
+| D6 | 02/12/2026 | Exclusão lógica de produto com apenas estoque inicial. Libera os códigos, limpa o mínimo e preserva o lançamento original para auditoria. | Aprovação do Luan ao ponto de decisão do 07. |
 
 ## 2. Decisões técnicas da reconstrução
 
@@ -365,6 +366,12 @@ Fase 1:
 | Login de quem teve os dados excluídos (LGPD) | o core só dá o nome, "Usuário removido" (`legacy/core/src/usuario.ts:29-30`) | `removido-` e os 24 últimos caracteres de um id sorteado (`legacy/web/src/demo/usuariosDemo.ts:518`); o servidor antigo usa o id da própria pessoa (`legacy/api/src/usuarios/usuarios.service.ts:185`) | o `03` §3.3, que já fixava o id da pessoa: o que aparece é igual ("removido-" e 24 letras e números); Fase 4, Usuários |
 | Quem faz deixou de ser da loja no meio do pedido | — | 401 "Sua sessão terminou. Entre de novo." (`usuariosDemo.ts:393-400`); o servidor antigo, 403 "Seu acesso a esta loja está desativado." (`usuarios.service.ts:66-81`) | o `03` §3.2 (o servidor antigo): no sistema novo, a sessão já confere a pessoa a cada pedido, e só esse instante fica de fora; Fase 4, Usuários |
 | Saída por falta de uso no histórico | lê o motivo da saída e mostra "por falta de uso" (`legacy/core/src/perfil.ts:74`); o servidor antigo gravava `sessao.saiu` sem motivo (`legacy/api/src/auth/sessao.service.ts:385`) | grava `{"motivo": "inatividade"}` (`legacy/web/src/demo/usuariosDemo.ts:309-314`) | o core e a demonstração (ordem da decisão 2.3; Fase 4, Meu usuário) |
+
+**Visibilidade do botão de cadastro (Fase 4, em decisão).** O documento 01 §8, linha 269, exige
+`produtos.cadastrar` para mostrar “+ Cadastrar produto”. Na demonstração, o botão aparece para
+todos os que consultam o estoque (`legacy/web/src/painel/TelaProdutosEstoque.tsx:138-147`).
+O envio exige a permissão nos dois casos (03 §7.1 e `legacy/web/src/demo/apiLocal.ts:1425-1430`).
+A diferença é observável com o perfil Personalizado e precisa de decisão para a comparação visual.
 
 Fora do core, a senha também difere: a demonstração guarda PBKDF2 do navegador (`pbkdf2$<iterações>$<sal>$<hash>`,
 100 mil iterações; `legacy/web/src/demo/usuariosDemo.ts:68,89-101`) e o servidor antigo, scrypt

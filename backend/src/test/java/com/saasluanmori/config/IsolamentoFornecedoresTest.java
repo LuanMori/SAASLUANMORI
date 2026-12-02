@@ -65,7 +65,7 @@ class IsolamentoFornecedoresTest extends TesteComBanco {
             while (rs.next()) {
                 nomes.add(rs.getString(1));
             }
-            assertThat(nomes).containsExactly("auditoria_tenant_isolation", "fornecedores_tenant_isolation", "sessoes_tenant_isolation", "usuarios_tenant_isolation");
+            assertThat(nomes).containsExactly("auditoria_tenant_isolation", "fornecedores_tenant_isolation", "movimentos_estoque_tenant_isolation", "produtos_tenant_isolation", "regras_estoque_tenant_isolation", "sessoes_tenant_isolation", "usuarios_tenant_isolation");
         }
     }
 

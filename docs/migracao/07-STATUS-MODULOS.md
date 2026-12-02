@@ -12,17 +12,23 @@ o template de cada módulo, a comparação com a demonstração e quando parar, 
 da raiz (as mesmas do `CLAUDE.md`). A ferramenta da comparação lado a lado ficou no repositório
 (`backend/ferramentas/comparar-com-a-demo.js`, com um roteiro de exemplo).
 
-## Produtos e estoque — ponto de decisão (02/12/2026)
+## Produtos e estoque — em implementação (02/12/2026)
 
-A implementação começou pela conferência do contrato no commit `3e1497b`. A regra de exclusão permite excluir um
-produto que só tenha o movimento inicial. O §7.2 do `03` manda apagar junto esse movimento e o mínimo. A demonstração
-faz isso em `legacy/web/src/demo/apiLocal.ts:1543-1547`. Já o §7.3 do `03` e o §5.2 da ordem de serviço exigem
-movimentos só de acréscimo. O caso muda o desenho da primeira migração de estoque. Aguardando o Luan decidir entre
-preservar o movimento no banco, com exclusão lógica do produto e liberação de seus códigos para o catálogo, ou permitir
-a remoção do movimento inicial exclusivamente como parte da exclusão de um produto sem outro histórico. Em ambos os
-casos, a exclusão deve sumir das telas e gerar `produto.excluido`. Nenhuma opção foi implementada.
+O Luan aprovou preservar o lançamento inicial na exclusão de um produto sem outro histórico (D6).
+O produto sai do catálogo, das consultas operacionais e dos mínimos. Seus códigos ficam disponíveis.
+O movimento permanece no banco e a exclusão gera `produto.excluido`.
 
-## Última sessão
+O backend tem a V4 com RLS forçado em produtos, movimentos e regras da loja, entidades e repositórios,
+cadastro, alteração, inativação, exclusão, mínimo, entrada, ajuste, cálculo do saldo e registro no histórico.
+Os testes de integração cobrem exclusão, concorrência, permissões, códigos, regras da loja e isolamento por SQL.
+A tabela de movimentos é de acréscimo. A consulta das policies com psql confirmou RLS forçado nas três tabelas.
+
+Para retomar, ver a divergência sobre o botão de cadastro no 06 §3. Faltam a tela, a comparação nos dois
+temas e completar a cobertura de validações, custo médio, permissões e histórico. A aba continua em reconstrução.
+A trava de dia fechado entra com Caixa do dia, os efeitos de vendas e compras com os respectivos módulos e o
+limite de produtos ativos com Ferramentas do Adm. Sup.
+
+## Sessões anteriores
 
 Data: 2026-12-02 (passagem para o Codex; o último módulo pronto é de 2026-11-28)
 

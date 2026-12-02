@@ -22,6 +22,16 @@ public enum AcaoAuditoria {
     USUARIO_DADOS_EXCLUIDOS("usuario.dados_excluidos", "Dados do usuário excluídos (LGPD)"),
     // Meu usuário (legacy/core/src/auditoria.ts:31); tirou a foto leva {"tirou": true}
     USUARIO_FOTO_ALTERADA("usuario.foto_alterada", "Foto do perfil alterada"),
+    LOJA_REGRAS_ALTERADAS("loja.regras_alteradas", "Regras da loja alteradas"),
+    PRODUTO_CRIADO("produto.criado", "Produto cadastrado"),
+    PRODUTO_ALTERADO("produto.alterado", "Produto alterado"),
+    PRODUTO_PRECO_ALTERADO("produto.preco_alterado", "Preço alterado"),
+    PRODUTO_INATIVADO("produto.inativado", "Produto inativado"),
+    PRODUTO_REATIVADO("produto.reativado", "Produto reativado"),
+    PRODUTO_EXCLUIDO("produto.excluido", "Produto excluído"),
+    ESTOQUE_ENTRADA("estoque.entrada", "Entrada de estoque"),
+    ESTOQUE_AJUSTE("estoque.ajuste", "Ajuste de estoque"),
+    ESTOQUE_MINIMO("estoque.minimo", "Estoque mínimo alterado"),
     // fornecedores (legacy/core/src/auditoria.ts:83-87); alterado leva os campos que mudaram
     FORNECEDOR_CADASTRADO("fornecedor.cadastrado", "Fornecedor cadastrado"),
     FORNECEDOR_ALTERADO("fornecedor.alterado", "Fornecedor alterado"),

@@ -27,6 +27,7 @@ import com.saasluanmori.domain.Resultado;
 import com.saasluanmori.domain.Usuario;
 import com.saasluanmori.repository.AuditoriaRepository;
 import com.saasluanmori.repository.FornecedorRepository;
+import com.saasluanmori.repository.ProdutoRepository;
 import com.saasluanmori.repository.SessaoRepository;
 import com.saasluanmori.repository.SuporteRepository;
 import com.saasluanmori.repository.TravaDaLoja;
@@ -101,18 +102,20 @@ public class UsuarioService {
     private final SuporteRepository suporte;
     private final AuditoriaRepository auditoria;
     private final FornecedorRepository fornecedores;
+    private final ProdutoRepository produtos;
     private final TravaDaLoja trava;
     private final HistoricoService historico;
     private final ComLoja comLoja;
     private final PasswordEncoder senhas;
 
     public UsuarioService(UsuarioRepository usuarios, SessaoRepository sessoes, SuporteRepository suporte, AuditoriaRepository auditoria,
-            FornecedorRepository fornecedores, TravaDaLoja trava, HistoricoService historico, ComLoja comLoja, PasswordEncoder senhas) {
+            FornecedorRepository fornecedores, ProdutoRepository produtos, TravaDaLoja trava, HistoricoService historico, ComLoja comLoja, PasswordEncoder senhas) {
         this.usuarios = usuarios;
         this.sessoes = sessoes;
         this.suporte = suporte;
         this.auditoria = auditoria;
         this.fornecedores = fornecedores;
+        this.produtos = produtos;
         this.trava = trava;
         this.historico = historico;
         this.comLoja = comLoja;
@@ -140,6 +143,7 @@ public class UsuarioService {
         exigir(quem);
         UUID loja = TenantContext.require();
         List<RegistroAuditoria> linhas = auditoria.findByTenantIdOrderByCriadoEmDescIdDesc(loja, PageRequest.of(0, HISTORICO));
+        Set<UUID> dosProdutos = new LinkedHashSet<>();
         Set<UUID> pessoas = new LinkedHashSet<>();
         Set<UUID> doFornecedor = new LinkedHashSet<>();
         for (RegistroAuditoria r : linhas) {
@@ -149,6 +153,7 @@ public class UsuarioService {
             if (r.getAlvoId() != null && "usuario".equals(r.getAlvoTipo())) {
                 pessoas.add(r.getAlvoId());
             }
+            if (r.getAlvoId() != null && "produto".equals(r.getAlvoTipo())) dosProdutos.add(r.getAlvoId());
             if (r.getAlvoId() != null && "fornecedor".equals(r.getAlvoTipo())) {
                 doFornecedor.add(r.getAlvoId());
             }
@@ -170,6 +175,10 @@ public class UsuarioService {
         if (!doFornecedor.isEmpty()) {
             fornecedores.findByTenantIdAndIdIn(loja, doFornecedor).forEach(f -> nomesDosFornecedores.put(f.getId(), nomeDe(f)));
         }
+        Map<UUID, String> nomesDosProdutos = new HashMap<>();
+        if (!dosProdutos.isEmpty()) {
+            produtos.findByTenantIdAndIdInAndExcluidoFalse(loja, dosProdutos).forEach(p -> nomesDosProdutos.put(p.getId(), p.getNome()));
+        }
         return linhas.stream().map(r -> {
             String quemFez = r.getCriadoPor() == null ? null : nomes.get(r.getCriadoPor());
             String alvo = null;
@@ -177,6 +186,8 @@ public class UsuarioService {
                 alvo = nomes.get(r.getAlvoId());
             } else if (r.getAlvoId() != null && "fornecedor".equals(r.getAlvoTipo())) {
                 alvo = nomesDosFornecedores.get(r.getAlvoId());
+            } else if ("produto".equals(r.getAlvoTipo())) {
+                alvo = nomesDosProdutos.get(r.getAlvoId());
             }
             String resumo = DescricaoDoHistorico.resumo(r.getAcao(), r.getDetalhes(), id -> uuid(id).map(nomes::get).orElse(null));
             return new ItemDoHistorico(r.getId(), r.getCriadoEm(), quemFez, DescricaoDoHistorico.descrever(DescricaoDoHistorico.texto(r.getAcao()), alvo, resumo));
