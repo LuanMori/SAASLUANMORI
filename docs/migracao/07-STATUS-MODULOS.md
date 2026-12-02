@@ -6,9 +6,15 @@
 Fase 3 (o módulo de referência, Fornecedores, PR #9). Prontos: **Meu usuário** (PR #10) e **Usuários** (PR #11).
 Próximo: **Produtos e estoque**.
 
+**02/12/2026: o trabalho passou para o Codex**, a pedido do Luan. A ordem de serviço, com o que foi feito, o que falta,
+o template de cada módulo, a comparação com a demonstração e quando parar, está em
+[`08-ORDEM-DE-SERVICO-CODEX.md`](08-ORDEM-DE-SERVICO-CODEX.md). As regras do projeto para o Codex estão no `AGENTS.md`
+da raiz (as mesmas do `CLAUDE.md`). A ferramenta da comparação lado a lado ficou no repositório
+(`backend/ferramentas/comparar-com-a-demo.js`, com um roteiro de exemplo).
+
 ## Última sessão
 
-Data: 2026-11-28
+Data: 2026-12-02 (passagem para o Codex; o último módulo pronto é de 2026-11-28)
 
 O que foi feito:
 - Fase 1 juntada ao `teste-local-windows` (PR #6, merge `d241f24`).
